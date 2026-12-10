@@ -170,7 +170,7 @@ const VIEW = {
     const c = isCustom(), s = c ? null : CAT.sectors.find(x => x.id === scope.sector), g = scope.grp, sub = scope.sub;
     const yr = scope.year || (s ? s.default_base_year : 2025);
     const num = n => `<span class="num">${n}</span>`;
-    return `<h2>What are we sizing?</h2>
+    return `<div style="display:flex;justify-content:space-between;align-items:baseline"><h2>What are we sizing?</h2><button class="link" id="sample" style="margin:0">Fill sample</button></div>
       <div class="fields">
         <div style="grid-column:1/-1"><label>${num(1)} Industry</label>
           <div class="cb"><input type="text" id="f-grp" autocomplete="off" placeholder="Search or select an industry" value="${esc(g === "__other" ? "Not listed: add manually" : g ? INDS.groups[g] : "")}"><div class="cblist hide" id="l-grp"></div></div></div>
@@ -187,7 +187,7 @@ const VIEW = {
           ${dd("cur", "Currency", CAT.currencies.map(x => [x, x]), scope.currency || "USD", "Type a 3-letter code")}
         </div></div>
       </div>
-      <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button> <span class="mute">·</span> <button class="link" id="sample">Fill sample</button>
+      <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button>
         <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
         <button class="btn o" id="ask-b" style="margin-top:8px;padding:6px 14px">Fill in</button> <span class="mute" id="ask-r"></span></div></div>`;
   },
