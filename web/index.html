@@ -60,6 +60,7 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 .pick{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:400;margin:0}.pick input{width:auto;accent-color:var(--navy)}
 .cb{position:relative}.cblist{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:270px;overflow:auto;z-index:5;box-shadow:0 12px 28px rgba(10,37,64,.18)}
 .opt{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.opt:hover{background:var(--tint)}.opt small{color:#4a5a70;white-space:nowrap}.opt.add{font-weight:700;color:var(--navy);border-top:1px solid var(--line)}
+.num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;margin-right:6px}
 .note{border-left:3px solid var(--navy);background:var(--tint);padding:8px 12px;margin-top:12px}
 .fld{border-bottom:1px solid var(--line);padding:12px 0}.fld:last-of-type{border:0}.fh{display:flex;flex-direction:column;margin-bottom:4px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.trio.one{grid-template-columns:1fr}
 input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}input[type=text]:focus{outline:2px solid var(--navy);border-color:var(--navy)}
@@ -155,26 +156,35 @@ function render() {
   $("pb").style.width = ((step + 1) / n * 100) + "%";
   const base = steps.some(x => x.t === "define") ? 1 : 0;
   $("dh").textContent = {scope: "Scope", define: "Your inputs", pick: "AI research", review: "Review"}[s.t] || `${s.m.label.split(" - ")[0]} · step ${step - base} of ${n - 2 - base}`;
-  $("back").disabled = step === 0;
+  $("back").disabled = step === 0; $("next").disabled = s.t === "scope" && !scopeReady();
   $("next").textContent = s.t === "review" ? "See estimate" : s.t === "pick" ? "Run research" : "Next";
   $("db").innerHTML = VIEW[s.t](s); $("db").scrollTop = 0; WIRE[s.t] && WIRE[s.t](s); updateRun();
 }
 
 const VIEW = {
   scope() {
-    const c = isCustom(), s = c ? null : CAT.sectors.find(x => x.id === scope.sector), yr = scope.year || (s ? s.default_base_year : 2025);
-    const shown = c ? scope.custom.name : (scope.pick ? scope.pick.title : s.name);
+    const c = isCustom(), s = c ? null : CAT.sectors.find(x => x.id === scope.sector), g = scope.grp, sub = scope.sub, az = (a, b) => a.localeCompare(b);
+    const groups = Object.entries(INDS.groups).sort((a, b) => az(a[1], b[1]));
+    const subs = g && g !== "__other" ? INDS.industries.filter(x => x.group === g).sort((a, b) => az(a.title, b.title)) : [];
+    const yr = scope.year || (s ? s.default_base_year : 2025);
+    const num = n => `<span class="num">${n}</span>`;
     return `<h2>What are we sizing?</h2>
       <div class="fields">
-        <div style="grid-column:1/-1"><label>Industry</label>
-          <div class="cb"><input type="text" id="f-q" autocomplete="off" placeholder="Search ${INDS.industries.length.toLocaleString("en-US")} industries, or type a name" value="${esc(shown)}"><div class="cblist hide" id="cb"></div></div></div>
-        ${c ? `<div style="grid-column:1/-1" class="note">No sourced data for this industry yet. You will enter the inputs yourself, and each one is labelled as yours.</div>
-          <div><label>Geography</label><input type="text" id="f-geo" value="${esc(scope.custom.geography)}"></div>
-          <div><label>Customer segment</label><input type="text" id="f-seg" value="${esc(scope.custom.segment)}"></div>`
-        : `<div style="grid-column:1/-1"><label>Customer segment</label><select id="f-segment">${s.segments.map(x => `<option value="${esc(x.id)}" ${x.id === scope.segment ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></div>
-          <div style="grid-column:1/-1" class="mute">${esc(s.geography)} · sourced data available</div>`}
-        <div><label>Base year</label><input id="f-year" type="number" min="2018" max="2035" value="${esc(yr)}"></div>
-        <div><label>Currency</label><select id="f-cur">${CAT.currencies.map(x => `<option ${x === (scope.currency || "USD") ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+        <div style="grid-column:1/-1"><label>${num(1)} Industry</label>
+          <select id="f-grp"><option value="" disabled ${g ? "" : "selected"}>Select an industry</option>${groups.map(([k, v]) => `<option value="${k}" ${k === g ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="__other" ${g === "__other" ? "selected" : ""}>Not listed: add manually</option></select></div>
+        ${g === "__other" ? `<div style="grid-column:1/-1"><label>${num(2)} Industry name</label><input type="text" id="f-name" placeholder="e.g. Drone delivery services" value="${esc(scope.custom.name)}"></div>`
+        : g ? `<div style="grid-column:1/-1"><label>${num(2)} Subset</label>
+          <select id="f-sub"><option value="" disabled ${sub ? "" : "selected"}>Select a subset</option><option value="__all" ${sub === "__all" ? "selected" : ""}>Whole industry (all subsets)</option>${subs.map(x => `<option value="${x.code}" ${x.code === sub ? "selected" : ""}>${esc(x.title)}${x.code in INDS.packs ? "  ·  sourced data" : ""}</option>`).join("")}<option value="__other" ${sub === "__other" ? "selected" : ""}>Not listed: add manually</option></select></div>
+          ${sub === "__other" ? `<div style="grid-column:1/-1"><label>Subset name</label><input type="text" id="f-name" placeholder="e.g. Seat heating modules" value="${esc(scope.subname || "")}"></div>` : ""}` : ""}
+        <div id="det" class="${scopeReady() ? "" : "hide"}" style="grid-column:1/-1"><div class="fields">
+          <div style="grid-column:1/-1;margin-top:4px"><label>${num(3)} Details</label></div>
+          ${c ? `<div style="grid-column:1/-1" class="note">No sourced data for this one yet. You will enter the inputs yourself, and each one is labelled as yours.</div>
+            <div><label>Geography</label><input type="text" id="f-geo" value="${esc(scope.custom.geography)}"></div>
+            <div><label>Customer segment</label><input type="text" id="f-seg" value="${esc(scope.custom.segment)}"></div>`
+          : s ? `<div style="grid-column:1/-1"><label>Customer segment</label><select id="f-segment">${s.segments.map(x => `<option value="${esc(x.id)}" ${x.id === scope.segment ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></div>
+            <div style="grid-column:1/-1" class="mute">${esc(s.geography)} · sourced data available</div>` : ""}
+          <div><label>Base year</label><input id="f-year" type="number" min="2018" max="2035" value="${esc(yr)}"></div>
+          <div><label>Currency</label><select id="f-cur">${CAT.currencies.map(x => `<option ${x === (scope.currency || "USD") ? "selected" : ""}>${x}</option>`).join("")}</select></div></div></div>
       </div>
       <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button>
         <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
@@ -229,40 +239,30 @@ const VIEW = {
 };
 const WIRE = {
   scope() {
-    const reset = () => { overrides = {}; R = null; }, q = $("f-q"), box = $("cb");
-    const pack = id => { const s = CAT.sectors.find(x => x.id === id); scope = {...scope, sector: id, segment: s.segments[0].id, year: s.default_base_year, pick: {title: s.name, code: s.naics}}; reset(); render(); };
-    const manual = (name, code) => { scope = {...scope, sector: "custom", pick: null, custom: {...scope.custom, name: name || "", naics: code || "", inputs: scope.custom.name === name ? scope.custom.inputs : {}}}; reset(); render(); if (!name) $("f-q").focus(); };
-    let list = [];
-    const show = () => {
-      const k = q.value.trim().toLowerCase(), packs = Object.entries(INDS.packs);
-      const hit = it => !k || it.title.toLowerCase().includes(k) || it.code.startsWith(k) || (INDS.sectors[it.sector] || "").toLowerCase().includes(k);
-      const all = INDS.industries.filter(hit).sort((a, b) => (b.code in INDS.packs) - (a.code in INDS.packs));
-      list = all.slice(0, 40);
-      box.innerHTML = list.map((it, n) => `<div class="opt" data-n="${n}"><span>${esc(it.title)} <small>${esc(INDS.sectors[it.sector] || "")}</small></span><small>${it.code in INDS.packs ? "Sourced data · " : ""}${esc(it.code)}</small></div>`).join("")
-        + (all.length > 40 ? `<div class="opt"><small>${all.length - 40} more. Keep typing to narrow down.</small></div>` : "")
-        + `<div class="opt add" data-n="add">+ ${k ? `Add “${esc(q.value.trim())}” as a new industry` : "Add an industry that is not listed"}</div>`;
-      box.classList.remove("hide");
+    const reset = () => { overrides = {}; R = null; }, ready = () => { $("next").disabled = !scopeReady(); $("det").classList.toggle("hide", !scopeReady()); };
+    const open = el => { el.focus(); try { el.showPicker && el.showPicker(); } catch (e) {} };
+    $("f-grp").onchange = () => { scope.grp = $("f-grp").value; scope.sub = ""; scope.subname = ""; if (scope.grp === "__other") useCustom("", ""); reset(); render(); const n = $("f-sub") || $("f-name"); if (n) open(n); };
+    if ($("f-sub")) $("f-sub").onchange = () => {
+      const v = scope.sub = $("f-sub").value, it = INDS.industries.find(x => x.code === v); reset();
+      if (INDS.packs[v]) selectPack(INDS.packs[v]); else if (v === "__all") useCustom(INDS.groups[scope.grp], scope.grp); else if (v === "__other") useCustom("", ""); else useCustom(it.title, v);
+      render(); if (v === "__other") $("f-name").focus(); else ($("f-geo") || $("next")).focus();
     };
-    q.onfocus = () => { q.select(); show(); }; q.oninput = show;
-    box.onmousedown = e => {
-      const o = e.target.closest(".opt"); if (!o || o.dataset.n === undefined) return; e.preventDefault();
-      if (o.dataset.n === "add") return manual(q.value.trim() === (scope.custom.name || (scope.pick || {}).title) ? "" : q.value.trim(), "");
-      const it = list[+o.dataset.n]; INDS.packs[it.code] ? pack(INDS.packs[it.code]) : manual(it.title, it.code);
+    if ($("f-name")) $("f-name").oninput = () => {
+      const v = $("f-name").value.trim(); scope.subname = v;
+      useCustom(scope.grp === "__other" ? v : v ? `${INDS.groups[scope.grp]}: ${v}` : "", ""); ready();
     };
-    q.onblur = () => box.classList.add("hide");
-    if (isCustom()) {
-      $("f-geo").onchange = () => scope.custom.geography = $("f-geo").value; $("f-seg").onchange = () => scope.custom.segment = $("f-seg").value;
-      q.onchange = () => { if (isCustom() && q.value.trim() !== scope.custom.name) { scope.custom.name = q.value.trim(); scope.custom.naics = ""; } };
-    } else $("f-segment").onchange = () => { scope.segment = $("f-segment").value; reset(); };
+    if ($("f-geo")) { $("f-geo").onchange = () => scope.custom.geography = $("f-geo").value; $("f-seg").onchange = () => scope.custom.segment = $("f-seg").value; }
+    if ($("f-segment")) $("f-segment").onchange = () => { scope.segment = $("f-segment").value; reset(); };
     $("f-year").onchange = () => { scope.year = $("f-year").value; reset(); };
     $("f-cur").onchange = () => { scope.currency = $("f-cur").value; reset(); };
     $("ask-t").onclick = () => $("ask").classList.toggle("hide");
     $("ask-b").onclick = async () => {
       if (!$("q").value.trim()) return;
       const it = await (await api("interpret", {question: $("q").value})).json();
-      if (it.sector_id) { pack(it.sector_id); if (it.segment) scope.segment = it.segment; if (it.base_year) scope.year = it.base_year; render(); }
-      else $("ask-r").textContent = "No sourced data for that. Search the list or add it as a new industry.";
+      if (it.sector_id) { selectPack(it.sector_id); if (it.segment) scope.segment = it.segment; if (it.base_year) scope.year = it.base_year; render(); }
+      else $("ask-r").textContent = "No sourced data for that. Pick from the lists or add it manually.";
     };
+    if (!$("f-grp").value) open($("f-grp"));
   },
   define() {},
   input(s) {
@@ -284,21 +284,26 @@ const WIRE = {
 $("next").onclick = async () => {
   const s = steps[step];
   if (s.t === "scope" && isCustom()) {
-    if (!scope.custom.name.trim()) { $("f-q").focus(); return; }
     steps = [{t: "scope"}, {t: "define"}]; step = 1; render(); return;
   }
   if (s.t === "define") {
     const err = collectDefine(); if (err) { $("def-err").textContent = err; return; }
-    overrides = {}; $("next").disabled = true; const ok = await run(); $("next").disabled = false; if (!ok) return;
+    overrides = {}; $("next").disabled = true; $("next").textContent = "Fetching sources…"; const ok = await run(); if (!ok) { render(); return; }
     steps = buildSteps(); step = 2; render(); return;
   }
   if (s.t === "scope") {
-    $("next").disabled = true; const ok = await run(); $("next").disabled = false; if (!ok) return;
+    $("next").disabled = true; $("next").textContent = "Fetching sources…"; const ok = await run(); if (!ok) { render(); return; }
     steps = buildSteps();
   } else if (s.t === "review") { closeModal(); showRes(); return; }
   else if (s.t === "pick") { $("aimsg").innerHTML = picked.size ? `<div class="f">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; return; }
   step = Math.min(step + 1, steps.length - 1); render();
 };
+function selectPack(id) {
+  const s = CAT.sectors.find(x => x.id === id); scope = {...scope, sector: id, segment: s.segments[0].id, year: s.default_base_year, pick: {title: s.name, code: s.naics}};
+  scope.grp = s.naics.slice(0, 3); scope.sub = s.naics;
+}
+function useCustom(name, code) { scope.sector = "custom"; scope.custom = {...scope.custom, name, naics: code, inputs: scope.custom.name === name ? scope.custom.inputs : {}}; }
+function scopeReady() { return !!scope.grp && (scope.grp === "__other" ? !!scope.custom.name.trim() : !!scope.sub && (scope.sub !== "__other" || !!scope.custom.name.trim())); }
 function collectDefine() {
   const out = {};
   for (const f of INDS.fields) {
@@ -313,7 +318,10 @@ function collectDefine() {
 $("back").onclick = () => { step = Math.max(step - 1, 0); render(); };
 $("x").onclick = closeModal;
 $("ov").onclick = e => { if (e.target === $("ov")) closeModal(); };
-document.onkeydown = e => { if (e.key === "Escape") closeModal(); };
+document.onkeydown = e => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "Enter" && !$("ov").classList.contains("hide") && !["TEXTAREA", "BUTTON", "SELECT"].includes(e.target.tagName) && !$("next").disabled) $("next").click();
+};
 
 /* ------------------------------------------------------------ results */
 function showRes() { $("land").classList.add("hide"); $("res").classList.remove("hide"); paintRes(); }
@@ -350,7 +358,8 @@ $("home").onclick = () => { $("res").classList.add("hide"); $("land").classList.
   CAT = await (await api("catalogue")).json(); INDS = await (await api("industries")).json();
   const s = CAT.sectors.find(x => x.id === P.get("sector")) || CAT.sectors[0];
   scope = {sector: s.id, segment: P.get("segment") || s.segments[0]?.id, year: P.get("year") || s.default_base_year, currency: P.get("currency") || "USD",
-    pick: {title: s.name, code: s.naics}, custom: {name: "", naics: "", geography: "United States", segment: "All customers", inputs: {}}};
+    pick: {title: s.name, code: s.naics}, grp: "", sub: "", custom: {name: "", naics: "", geography: "United States", segment: "All customers", inputs: {}}};
+  if (P.get("sector") || P.get("step") || P.get("view")) selectPack(s.id);
   if (P.get("embed")) document.querySelector(".lt").classList.add("hide");
   if (P.get("view") === "res") { await run(); showRes(); }
   if (P.get("step")) { await run(); openModal("tri", +P.get("step")); }

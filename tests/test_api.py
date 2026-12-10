@@ -39,6 +39,8 @@ CUSTOM = {"name": "Pest control", "naics": "561710", "geography": "United States
 def test_industry_list_is_complete_and_flags_data_packs():
     d = c.get("/api/industries").json()
     assert len(d["industries"]) == 1012 and d["packs"]["561720"] == "janitorial_us"
+    assert len(d["groups"]) == 96 and all(i["group"] in d["groups"] for i in d["industries"])
+    assert d["groups"]["336"] == "Transportation Equipment Manufacturing"
 
 
 def test_manual_industry_sizes_and_is_labelled_user_entered():

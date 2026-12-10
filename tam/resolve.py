@@ -1,6 +1,7 @@
 """Turn YAML input specs into ResolvedInputs (value + provenance) using connectors + transforms."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from typing import Optional
 
 from .connectors.sources import REGISTRY
@@ -109,4 +110,7 @@ def resolve_input(name: str, spec: dict) -> ResolvedInput:
 
 
 def resolve_all(input_specs: dict) -> dict[str, ResolvedInput]:
-    return {n: resolve_input(n, s) for n, s in input_specs.items()}
+    """Resolve inputs in parallel (each may make network calls); result order follows the spec order."""
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futures = {n: pool.submit(resolve_input, n, s) for n, s in input_specs.items()}
+        return {n: f.result() for n, f in futures.items()}

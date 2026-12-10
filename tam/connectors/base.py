@@ -20,10 +20,12 @@ ROOT = Path(__file__).resolve().parents[2]
 SNAPSHOT_PATH = ROOT / "data" / "snapshot.json"
 CACHE_DIR = Path(os.environ.get("TAM_CACHE_DIR", ROOT / "data" / "cache"))
 CACHE_TTL_SECONDS = int(os.environ.get("TAM_CACHE_TTL", 7 * 24 * 3600))
-HTTP_TIMEOUT = float(os.environ.get("TAM_HTTP_TIMEOUT", 12))
+HTTP_TIMEOUT = float(os.environ.get("TAM_HTTP_TIMEOUT", 6))
+LIVE_PAUSE_SECONDS = 300   # after a connection failure, skip live calls for a while instead of waiting on every input
 USER_AGENT = "PrismTAMSizer/0.1 (hackathon prototype; public data only)"
 
 _snapshot_cache: Optional[dict] = None
+_live_paused_until: dict[str, float] = {}   # per connector
 
 
 def data_mode() -> str:
@@ -92,10 +94,14 @@ class Connector:
             if cached:
                 return cached, warnings
             try:
+                if time.time() < _live_paused_until.get(type(self).__name__, 0):
+                    raise ConnectionError("live source paused after a recent connection failure")
                 s = self.fetch_live(**params)
                 self._write_cache(s)
                 return s, warnings
             except Exception as e:  # network, auth, parse
+                if isinstance(e, (requests.ConnectionError, requests.Timeout)):
+                    _live_paused_until[type(self).__name__] = time.time() + LIVE_PAUSE_SECONDS
                 warnings.append(f"Live fetch failed for {key} ({type(e).__name__}: {str(e)[:120]}); using offline snapshot.")
         snap = load_snapshot().get(key)
         if snap:

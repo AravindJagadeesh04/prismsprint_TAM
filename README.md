@@ -41,7 +41,7 @@ One backend, one static page, three ways to use it:
 ## User guide (UI)
 
 1. **Land** on two buttons: *Triangulate* or *AI research*.
-2. **Triangulate** opens a step-by-step popup. Pick the industry from a searchable list of all 1,012 NAICS 2022 industries (`data/naics_2022.json`, U.S. Census Bureau). Industries with a sourced data pack are tagged; for any other industry, or one not listed, choose *Add as a new industry* and enter the inputs yourself (each is labelled as user-entered). Then: scope, then each method as a short story. Every input is a step showing its value, its source link and date (or the rationale and range for assumptions), with a slider for anything adjustable. A running estimate sits at the bottom.
+2. **Triangulate** opens a step-by-step popup. Pick an industry (96 NAICS 2022 subsectors, A to Z), then a subset (its 6-digit industries, A to Z), then details; each choice moves focus to the next field (`data/naics_2022.json`, U.S. Census Bureau). Subsets with a sourced data pack are tagged. For anything not listed, choose *Not listed: add manually* and enter the inputs yourself (each is labelled as user-entered). Then: scope, then each method as a short story. Every input is a step showing its value, its source link and date (or the rationale and range for assumptions), with a slider for anything adjustable. A running estimate sits at the bottom.
 3. **Estimate** page: base TAM, P10 to P90 range, both methods side by side, plus Calculation, Sources, Sensitivity, Flags and Export. *Edit assumptions* reopens the popup.
 4. **AI research** (UI shell; research engine is the next step).
 
