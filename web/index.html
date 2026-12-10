@@ -2,33 +2,33 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prism TAM Sizer</title>
 <style>
-:root{--bg:#f6f7fb;--ink:#1b1f3b;--mute:#6b7191;--line:#e4e6f0;--brand:#5b5ef4;--soft:#eef0ff}
+:root{--bg:#f5fffa;--ink:#22332c;--mute:#6a8f7e;--line:#c9e0da;--brand:#557a69;--soft:#eaf3f4;--mid:#a3c1b2;--sage:#6a8f7e}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:820px;margin:0 auto;padding:36px 20px 80px}
 h1{font-size:26px;margin:0 0 4px;letter-spacing:-.02em}.sub{color:var(--mute);margin-bottom:28px}
 .step{display:flex;align-items:center;gap:10px;font-weight:700;margin:26px 0 10px}
 .step b{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:13px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 4px 18px rgba(27,31,59,.05)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;}
 .fields{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:12px}
 label{display:block;font-size:12px;color:var(--mute);margin-bottom:4px}
 select,input,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink)}
 .geo{margin-top:10px;font-size:13px;color:var(--mute)}
 .methods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .method{text-align:left;font:inherit;background:#fff;border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;color:var(--ink)}
-.method:hover{border-color:#b9bcff}.method.on{border-color:var(--brand);background:var(--soft)}
-.method b{display:block;font-size:16px;margin-bottom:2px}.method span{font-size:13px;color:var(--mute)}
+.method:hover{border-color:var(--mid)}.method.on{border-color:var(--brand);background:var(--soft)}
+.method b{font-size:16px}
 .big{font-size:44px;font-weight:800;letter-spacing:-.03em;color:var(--brand);line-height:1.1}
 .range{color:var(--mute);margin:2px 0 10px}.say{margin:10px 0 0}
 .bl{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
-.bar{position:relative;height:22px;background:#eef0f8;border-radius:7px}.bar i{position:absolute;top:0;bottom:0;border-radius:7px;background:rgba(91,94,244,.3)}
-.bar i.pt{width:4px;background:var(--ink);border-radius:2px}.n{text-align:right;font-weight:600}
+.bar{position:relative;height:22px;background:var(--soft);border-radius:7px}.bar i{position:absolute;top:0;bottom:0;border-radius:7px;background:var(--mid)}
+.bar i.pt{width:4px;background:var(--brand);border-radius:2px}.n{text-align:right;font-weight:600}
 .sl{margin:14px 0}.sl .h{display:flex;justify-content:space-between;gap:10px;font-size:14px}.sl .v{font-weight:700;white-space:nowrap}.sl.edited .v{color:var(--brand)}
 input[type=range]{padding:0;accent-color:var(--brand)}.hint{font-size:12px;color:var(--mute)}
 details{border-top:1px solid var(--line);padding:10px 0}details:first-of-type{margin-top:14px}summary{cursor:pointer;font-weight:600}
 table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
-pre{background:#f6f7fc;border-radius:9px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px}
-.f{padding:7px 10px;border-radius:8px;background:#f6f7fc;margin:5px 0;font-size:13px}.f.error{background:#fff0f0;color:#b42318}.f.warn{background:#fff8e6;color:#8a5a00}
+pre{background:var(--soft);border-radius:9px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px}
+.f{padding:7px 10px;border-radius:8px;background:var(--soft);margin:5px 0;font-size:13px}.f.error{background:#f3dede;color:#8a3030}.f.warn{background:#f1ecd6;color:#6b5a1e}
 button.s{font:inherit;border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 12px;cursor:pointer}button.s:hover{border-color:var(--brand)}
 button.go{font:inherit;border:0;background:var(--brand);color:#fff;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
 a{color:var(--brand)}.link{background:none;border:0;color:var(--brand);cursor:pointer;font:inherit;padding:0;margin-top:10px}
@@ -39,9 +39,8 @@ a{color:var(--brand)}.link{background:none;border:0;color:var(--brand);cursor:po
 <body>
 <main>
   <h1>📐 Prism TAM Sizer</h1>
-  <div class="sub">Estimate the size of a service market in three steps.</div>
 
-  <div class="step"><b>1</b> What do you want to size?</div>
+  <div class="step"><b>1</b> Scope</div>
   <div class="card">
     <div class="fields">
       <div><label>Service</label><select id="sector"></select></div>
@@ -49,22 +48,22 @@ a{color:var(--brand)}.link{background:none;border:0;color:var(--brand);cursor:po
       <div><label>Year</label><input id="year" type="number" min="2018" max="2035"></div>
       <div><label>Currency</label><select id="currency"></select></div>
     </div>
-    <div class="geo">🌍 <span id="geo"></span></div>
-    <button class="link" id="typeit">✨ Or type your question instead</button>
+    <div class="geo" id="geo"></div>
+    <button class="link" id="typeit">Ask in words</button>
     <div id="ask" class="hide" style="margin-top:10px">
-      <textarea id="q" rows="2" placeholder="e.g. What is the annual TAM for outsourced office cleaning in the USA in 2025?"></textarea>
-      <button class="s" id="askbtn" style="margin-top:8px">Fill in for me</button><div class="hint" id="interp"></div>
+      <textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025"></textarea>
+      <button class="s" id="askbtn" style="margin-top:8px">Fill in</button><div class="hint" id="interp"></div>
     </div>
   </div>
 
-  <div class="step"><b>2</b> How should we size it?</div>
+  <div class="step"><b>2</b> Method</div>
   <div class="methods">
-    <button class="method on" data-m="tri"><b>📊 Triangulate</b><span>Size it two independent ways and compare. Fast, fully reproducible.</span></button>
-    <button class="method" data-m="ai"><b>🔬 AI research</b><span>Let AI look up the inputs you are unsure about, with quoted sources.</span></button>
+    <button class="method on" data-m="tri"><b>📊 Triangulate</b></button>
+    <button class="method" data-m="ai"><b>🔬 AI research</b></button>
   </div>
 
-  <div class="step"><b>3</b> Your estimate</div>
-  <div class="card" id="out"><div class="hint">Loading…</div></div>
+  <div class="step"><b>3</b> Estimate</div>
+  <div class="card" id="out"></div>
 </main>
 
 <script>
@@ -85,7 +84,7 @@ const fmtv = (i, v) => i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit 
 const money = (v, k) => v == null ? "n/a" : v * k >= 1e9 ? (v * k / 1e9).toFixed(1) + "bn" : (v * k / 1e6).toFixed(1) + "m";
 
 function pickSector() {
-  const s = sec(); $("geo").textContent = s.geography + " · " + s.description;
+  const s = sec(); $("geo").textContent = "🌍 " + s.geography;
   fill($("segment"), s.segments.map(x => [x.id, x.label])); $("year").value = P.get("year") || s.default_base_year; overrides = {}; picked.clear();
 }
 async function run() {
@@ -107,19 +106,17 @@ function triView() {
     return `<div class="sl ${i.name in overrides ? "edited" : ""}"><div class="h"><span title="${esc(i.rationale)}">${esc(i.label)}</span><span class="v">${esc(fmtv(i, cur))}</span></div>
       <input type="range" data-n="${i.name}" min="${lo - .5 * sp}" max="${hi + .5 * sp}" step="${sp / 200 || .001}" value="${cur}"></div>`;
   }).join("");
-  return `<div class="hint">Estimated annual market size</div><div class="big">${esc(t.display.base)}</div>
-    <div class="range">Likely range ${esc(t.display.low)} to ${esc(t.display.high)} · ${R.currency}, ${R.base_year}</div>
+  return `<div class="big">${esc(t.display.base)}</div>
+    <div class="range">${esc(t.display.low)} – ${esc(t.display.high)}</div>
     ${bar("Top-down", ...(m => [m.p10, m.value, m.p90, m.display])(ms[0]))}${ms[1] ? bar("Bottom-up", ...(m => [m.p10, m.value, m.p90, m.display])(ms[1])) : ""}
-    <div class="hint">Two independent methods${t.gap_pct != null ? ` differ by ${Math.round(t.gap_pct * 100)}%` : ""}. The closer they are, the more you can trust the number.</div>
-    <p class="say">${esc(R.narrative.text)}</p>
-    <h3 style="margin:22px 0 0">Change an assumption</h3><div class="hint">The estimate updates instantly.${Object.keys(overrides).length ? ' <button class="link" id="reset">Reset</button>' : ""}</div>${sliders}
-    <details><summary>How it was calculated</summary>${R.methods.map(m => `<p><b>${esc(m.label)}</b><br><span class="hint">${esc(m.explain)}</span></p><pre>${esc(m.formula)}\n= ${esc(m.substituted)}\n= ${esc(m.display)}</pre>`).join("")}
-      <div class="hint">Estimate = average of the methods. Range = 10th to 90th percentile of 20,000 simulations using each input's low-high range.</div></details>
-    <details><summary>Sources and assumptions</summary><table><tr><th>Input</th><th>Type</th><th>Value</th><th>Source</th><th>Date</th></tr>${R.inputs.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(R.kinds[i.kind])}${i.proxy ? " (proxy)" : ""}</td><td>${esc(i.display)}</td>
+    <div class="hint">${t.gap_pct != null ? `Methods differ by ${Math.round(t.gap_pct * 100)}%` : ""}</div>
+    <h3 style="margin:22px 0 0">Assumptions ${Object.keys(overrides).length ? '<button class="link" id="reset">Reset</button>' : ""}</h3>${sliders}
+    <details><summary>Calculation</summary>${R.methods.map(m => `<p><b>${esc(m.label)}</b></p><pre>${esc(m.formula)}\n= ${esc(m.substituted)}\n= ${esc(m.display)}</pre>`).join("")}</details>
+    <details><summary>Sources</summary><table><tr><th>Input</th><th>Type</th><th>Value</th><th>Source</th><th>Date</th></tr>${R.inputs.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(R.kinds[i.kind])}${i.proxy ? " (proxy)" : ""}</td><td>${esc(i.display)}</td>
       <td>${link(i.source_url, i.source_title.slice(0, 50)) || `<span class="hint">${esc((i.rationale || "").slice(0, 140))}</span>`}</td><td>${esc(i.retrieved_at)}</td></tr>`).join("")}</table></details>
-    <details><summary>What drives the uncertainty</summary>${R.methods.map(m => !m.tornado.length ? "" : `<p><b>${esc(m.label.split(" - ")[0])}</b></p>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:rgba(240,62,62,.45)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join("")}</details>
-    <details><summary>Warnings and data gaps (${R.flags.filter(f => f.level !== "ok").length})</summary>${R.flags.map(f => `<div class="f ${f.level}">${esc(f.msg)}</div>`).join("")}</details>
-    <details><summary>Download</summary><p><button class="s" data-x="html">One-page summary</button> <button class="s" data-x="json">Audit trail</button> <button class="s" data-x="csv">Inputs (CSV)</button></p></details>`;
+    <details><summary>Sensitivity</summary>${R.methods.map(m => !m.tornado.length ? "" : `<p><b>${esc(m.label.split(" - ")[0])}</b></p>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:var(--sage)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join("")}</details>
+    <details><summary>Flags (${R.flags.filter(f => f.level !== "ok").length})</summary>${R.flags.map(f => `<div class="f ${f.level}">${esc(f.msg)}</div>`).join("")}</details>
+    <details><summary>Export</summary><p><button class="s" data-x="html">Summary</button> <button class="s" data-x="json">JSON</button> <button class="s" data-x="csv">CSV</button></p></details>`;
 }
 function wireTri() {
   $("out").querySelectorAll("input[type=range]").forEach(el => el.oninput = () => {
@@ -138,13 +135,13 @@ function wireTri() {
 function aiView() {
   const sw = {}; R.methods.forEach(m => m.tornado.forEach(t => sw[t.input] = Math.max(sw[t.input] || 0, t.swing_pct || 0)));
   const c = R.inputs.filter(i => i.adjustable).sort((a, b) => (sw[b.name] || 0) - (sw[a.name] || 0));
-  return `<h3 style="margin:0">Which inputs should AI research?</h3><div class="hint">Sorted by how much they affect the answer. Each finding will come with a source link, date and exact quote.</div>
-    ${c.map(i => `<label class="pick"><input type="checkbox" data-p="${esc(i.name)}" ${picked.has(i.name) ? "checked" : ""}><span style="flex:1">${esc(i.label)}<br><span class="hint">Currently ${esc(fmtv(i, overrides[i.name] ?? i.original))}</span></span></label>`).join("")}
-    <button class="go" id="runai">Research ${picked.size || ""} selected</button><div id="findings"></div>`;
+  return `<h3 style="margin:0 0 4px">Select inputs</h3>
+    ${c.map(i => `<label class="pick"><input type="checkbox" data-p="${esc(i.name)}" ${picked.has(i.name) ? "checked" : ""}><span style="flex:1">${esc(i.label)}<br><span class="hint">${esc(fmtv(i, overrides[i.name] ?? i.original))}</span></span></label>`).join("")}
+    <button class="go" id="runai">Run research ${picked.size || ""}</button><div id="findings"></div>`;
 }
 function wireAI() {
-  $("out").querySelectorAll("[data-p]").forEach(el => el.onchange = () => { el.checked ? picked.add(el.dataset.p) : picked.delete(el.dataset.p); $("runai").textContent = `Research ${picked.size || ""} selected`; });
-  $("runai").onclick = () => { $("findings").innerHTML = picked.size ? `<div class="f warn">The AI research engine is not connected yet. Selected: ${[...picked].map(n => esc(R.inputs.find(i => i.name === n).label)).join(", ")}.</div>` : `<div class="f">Tick at least one input.</div>`; };
+  $("out").querySelectorAll("[data-p]").forEach(el => el.onchange = () => { el.checked ? picked.add(el.dataset.p) : picked.delete(el.dataset.p); $("runai").textContent = `Run research ${picked.size || ""}`; });
+  $("runai").onclick = () => { $("findings").innerHTML = picked.size ? `<div class="f warn">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; };
 }
 
 /* ------------------------------------------------------------------ wiring */
