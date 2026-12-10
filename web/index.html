@@ -187,7 +187,7 @@ const VIEW = {
           ${dd("cur", "Currency", CAT.currencies.map(x => [x, x]), scope.currency || "USD", "Type a 3-letter code")}
         </div></div>
       </div>
-      <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button>
+      <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button> <span class="mute">·</span> <button class="link" id="sample">Fill sample</button>
         <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
         <button class="btn o" id="ask-b" style="margin-top:8px;padding:6px 14px">Fill in</button> <span class="mute" id="ask-r"></span></div></div>`;
   },
@@ -196,7 +196,7 @@ const VIEW = {
     const inp = scope.custom.inputs;
     const val = (f, k) => { const e = inp[f.name] || {}; if ((k === "low" || k === "high") && !(e.typed || {})[k]) return ""; const v = e[k]; return v == null || v === "" ? "" : f.kind === "pct" ? +(v * 100).toPrecision(6) : v; };
     const suf = f => f.kind === "pct" ? " (%)" : f.kind === "money" ? ` (${cur})` : "";
-    return `<h2>Your inputs</h2><div class="mute">For each value, say how sure you are. That sets the likely range around it.</div>` + ["top_down", "bottom_up"].map(m => `<div class="cap" style="margin-top:18px">${G[m]}</div>` +
+    return `<h2>Your inputs</h2><div class="mute">For each value, say how sure you are. That sets the likely range around it. <button class="link" id="fill" style="margin:0 0 0 8px">Fill sample values</button></div>` + ["top_down", "bottom_up"].map(m => `<div class="cap" style="margin-top:18px">${G[m]}</div>` +
       INDS.fields.filter(f => f.method === m).map(f => `<div class="fld"><div class="fh"><b>${esc(f.label)}</b><span class="mute">${esc(f.hint)}</span></div>
         <div class="trio ${f.kind === "year" ? "one" : "duo"}"><div><label>Value${suf(f)}</label><input type="number" step="any" data-f="${f.name}" data-k="value" value="${esc(val(f, "value"))}"></div>
         ${f.kind === "year" ? "" : `<div><label>How sure are you?</label><select data-f="${f.name}" data-k="conf">${[["10", "Confident (±10%)"], ["20", "Fairly sure (±20%)"], ["40", "Rough guess (±40%)"]].map(([v, l]) => `<option value="${v}" ${v === String((inp[f.name] || {}).conf || "20") ? "selected" : ""}>${l}</option>`).join("")}</select></div>`}</div>
@@ -293,6 +293,10 @@ const WIRE = {
       if (inp) inp.oninput = () => { reset(); setVal(key, inp.value.trim()); };
     });
     $("ask-t").onclick = () => $("ask").classList.toggle("hide");
+    $("sample").onclick = () => {   // testing shortcut: a manual industry with everything chosen
+      scope = {...scope, grp: "336", sub: "336360", year: "2025", currency: "USD", adding: null}; useCustom("Motor Vehicle Seating and Interior Trim Manufacturing", "336360");
+      scope.custom.geography = "United States"; scope.custom.segment = "Businesses (B2B)"; overrides = {}; R = null; render(); $("next").focus();
+    };
     $("ask-b").onclick = async () => {
       if (!$("q").value.trim()) return;
       const it = await (await api("interpret", {question: $("q").value})).json();
@@ -301,7 +305,12 @@ const WIRE = {
     };
     if (!scope.grp) $("f-grp").focus();
   },
-  define() { $("db").querySelectorAll("[data-rng]").forEach(b => b.onclick = () => $("db").querySelector(`[data-rngrow="${b.dataset.rng}"]`).classList.toggle("hide")); },
+  define() {
+    $("fill").onclick = () => {   // testing shortcut: coherent example numbers (top-down and bottom-up land within a few % of each other)
+      const S = {market_revenue: 20e9, revenue_year: 2023, market_growth: 5, segment_share: 45, customers: 40000, adoption_share: 60, annual_spend: 400000};
+      for (const [k, v] of Object.entries(S)) { const el = $("db").querySelector(`[data-f="${k}"][data-k="value"]`); if (el) el.value = v; const b = $("db").querySelector(`[data-f="${k}"][data-k="basis"]`); if (b) b.value = "Sample value for testing"; }
+    };
+    $("db").querySelectorAll("[data-rng]").forEach(b => b.onclick = () => $("db").querySelector(`[data-rngrow="${b.dataset.rng}"]`).classList.toggle("hide")); },
   input(s) {
     const i = R.inputs.find(x => x.name === s.n), sl = $("sl");
     if (sl) {
