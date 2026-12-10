@@ -63,7 +63,10 @@ class Result:
 
 
 def resolve(sector_id: str, segment: Optional[str] = None) -> Resolved:
-    cfg = load_sector(sector_id)
+    return resolve_cfg(load_sector(sector_id), segment)
+
+
+def resolve_cfg(cfg: dict, segment: Optional[str] = None) -> Resolved:
     if segment is None and cfg.get("segments"):
         segment = next(iter(cfg["segments"]))
     return Resolved(cfg, segment, resolve_all(inputs_for_segment(cfg, segment)))

@@ -77,6 +77,8 @@ def resolve_input(name: str, spec: dict) -> ResolvedInput:
                        proxy=bool(spec.get("proxy", False)))
     if kind == ASSUMPTION:
         ri.value, ri.low, ri.high = float(spec["value"]), float(spec["low"]), float(spec["high"])
+        ri.origin, ri.retrieved_at = spec.get("origin", ""), spec.get("retrieved_at", "")
+        ri.source_url, ri.source_title = spec.get("source_url", ""), spec.get("source_title", "")
         return ri
 
     series, warnings = _fetch(spec["source"])

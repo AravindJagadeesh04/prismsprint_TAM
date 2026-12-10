@@ -1,10 +1,12 @@
 """One JSON-in / JSON-out entry point shared by the web API, the embeddable widget and the CLI."""
 from __future__ import annotations
 
+import json
 import os
 from functools import lru_cache
+from pathlib import Path
 
-from . import engine, report
+from . import custom, engine, report
 from .ai import explain_input, get_provider, interpret_query, narrate
 from .config import list_sectors
 from .models import ASSUMPTION, KIND_BADGE
@@ -31,11 +33,29 @@ def _resolved(sector_id: str, segment: str | None, mode: str):
     return engine.resolve(sector_id, segment)
 
 
+@lru_cache(maxsize=1)
+def industries() -> dict:
+    """Full NAICS 2022 list (U.S. Census Bureau) + which industries have a sourced data pack."""
+    data = json.loads((Path(__file__).resolve().parents[1] / "data" / "naics_2022.json").read_text(encoding="utf-8"))
+    data["packs"] = {s["naics"]: s["id"] for s in list_sectors().values() if s.get("naics")}
+    data["fields"] = custom.FIELDS
+    return data
+
+
+@lru_cache(maxsize=32)
+def _resolved_custom(spec_json: str, base_year: int | None):
+    return engine.resolve_cfg(custom.build(json.loads(spec_json), base_year), "custom")
+
+
 def refresh() -> None:
     _resolved.cache_clear()
 
 
 def _compute(req: dict):
+    if req.get("custom"):
+        res = _resolved_custom(json.dumps(req["custom"], sort_keys=True), req.get("base_year"))
+        overrides = {k: float(v) for k, v in (req.get("overrides") or {}).items() if v is not None}
+        return engine.compute(res, req.get("base_year"), overrides, display_currency=req["custom"].get("currency")), res
     res = _resolved(req["sector"], req.get("segment"), req.get("mode") or os.environ.get("TAM_DATA_MODE", "live"))
     overrides = {k: float(v) for k, v in (req.get("overrides") or {}).items() if v is not None}
     return engine.compute(res, req.get("base_year"), overrides, display_currency=req.get("currency")), res
@@ -46,6 +66,9 @@ def size(req: dict) -> dict:
     r, res = _compute(req)
     nar = narrate(r, get_provider())
     k = r.fx["rate"] if r.fx else 1.0
+    flags = list(r.flags)
+    if req.get("custom"):
+        flags.append({"level": "warn", "msg": "Manual industry: all inputs are user-entered, none independently sourced."})
     return {
         "sector": r.sector["id"], "segment": r.segment, "base_year": r.base_year,
         "currency": r.fx["currency"] if r.fx else r.currency, "fx": r.fx,
@@ -56,10 +79,10 @@ def size(req: dict) -> dict:
                      "substituted": m.substituted, "value": m.value, "p10": m.p10, "p90": m.p90, "missing": m.missing,
                      "display": report.money(m.value, r.currency, r.fx), "tornado": m.tornado} for m in r.methods.values()],
         "inputs": [{**ri.to_dict(), "display": report.fmt_value(ri),
-                    "adjustable": ri.kind == ASSUMPTION or ri.has_range,
+                    "adjustable": (ri.kind == ASSUMPTION or ri.has_range) and ri.unit != "year",
                     "original": res.inputs[n].value if n in res.inputs else ri.value}
                    for n, ri in r.inputs.items()],
-        "kinds": KIND_BADGE, "flags": r.flags, "narrative": nar,
+        "kinds": KIND_BADGE, "flags": flags, "narrative": nar,
     }
 
 

@@ -28,3 +28,26 @@ def test_bad_sector_is_400_and_exports_work():
     assert c.post("/api/size", json={"sector": "nope"}).status_code == 400
     for fmt in ("html", "json", "csv"):
         assert c.post(f"/api/export/{fmt}", json={"sector": "janitorial_us", "mode": "offline"}).status_code == 200
+
+
+CUSTOM = {"name": "Pest control", "naics": "561710", "geography": "United States", "segment": "Commercial", "currency": "USD",
+          "inputs": {"market_revenue": {"value": 20e9}, "revenue_year": {"value": 2023}, "market_growth": {"value": 0.05},
+                     "segment_share": {"value": 0.45}, "customers": {"value": 5e6}, "adoption_share": {"value": 0.3},
+                     "annual_spend": {"value": 1500, "basis": "https://example.org/x"}}}
+
+
+def test_industry_list_is_complete_and_flags_data_packs():
+    d = c.get("/api/industries").json()
+    assert len(d["industries"]) == 1012 and d["packs"]["561720"] == "janitorial_us"
+
+
+def test_manual_industry_sizes_and_is_labelled_user_entered():
+    r = c.post("/api/size", json={"sector": "custom", "base_year": 2025, "currency": "USD", "custom": CUSTOM}).json()
+    assert r["tam"]["base"] and all(i["origin"] == "user" for i in r["inputs"])
+    assert any("user-entered" in f["msg"] for f in r["flags"])
+    assert next(i for i in r["inputs"] if i["name"] == "annual_spend")["source_url"].startswith("https://")
+
+
+def test_manual_industry_rejects_missing_input():
+    bad = {**CUSTOM, "inputs": {**CUSTOM["inputs"], "customers": {}}}
+    assert c.post("/api/size", json={"sector": "custom", "custom": bad}).status_code == 400

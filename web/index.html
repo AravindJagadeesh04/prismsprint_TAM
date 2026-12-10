@@ -58,6 +58,11 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 .df{display:flex;align-items:center;gap:10px;padding:12px 22px;border-top:1px solid var(--line);background:var(--tint)}.df .run{flex:1;font-size:12.5px;color:#4a5a70}.df .run b{color:var(--navy)}
 .link{background:none;border:0;color:var(--navy);font-weight:600;text-decoration:underline;padding:0}
 .pick{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:400;margin:0}.pick input{width:auto;accent-color:var(--navy)}
+.cb{position:relative}.cblist{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:270px;overflow:auto;z-index:5;box-shadow:0 12px 28px rgba(10,37,64,.18)}
+.opt{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.opt:hover{background:var(--tint)}.opt small{color:#4a5a70;white-space:nowrap}.opt.add{font-weight:700;color:var(--navy);border-top:1px solid var(--line)}
+.note{border-left:3px solid var(--navy);background:var(--tint);padding:8px 12px;margin-top:12px}
+.fld{border-bottom:1px solid var(--line);padding:12px 0}.fld:last-of-type{border:0}.fh{display:flex;flex-direction:column;margin-bottom:4px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.trio.one{grid-template-columns:1fr}
+input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}input[type=text]:focus{outline:2px solid var(--navy);border-color:var(--navy)}
 @media(max-width:700px){.choices,.tiles,.fields{grid-template-columns:1fr}.bl{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -91,15 +96,17 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 const $ = id => document.getElementById(id), P = new URLSearchParams(location.search);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const link = (u, t) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || "open")}</a>` : "";
-let CAT, R, mode = "tri", overrides = {}, picked = new Set(), steps = [], step = 0, timer, scope = {};
+let CAT, INDS, R, mode = "tri", overrides = {}, picked = new Set(), steps = [], step = 0, timer, scope = {};
+const isCustom = () => scope.sector === "custom";
 
 async function api(path, body) {
   const r = await fetch("api/" + path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
   return r;
 }
-const sec = () => CAT.sectors.find(s => s.id === scope.sector);
-const req = () => ({sector: scope.sector, segment: scope.segment || null, base_year: +scope.year || null, currency: scope.currency, overrides});
+const sec = () => isCustom() ? {id: "custom", name: scope.custom.name, geography: scope.custom.geography, default_base_year: 2025, segments: [{id: "custom", label: scope.custom.segment}]} : CAT.sectors.find(s => s.id === scope.sector);
+const req = () => ({sector: scope.sector, segment: isCustom() ? "custom" : scope.segment || null, base_year: +scope.year || null, currency: scope.currency, overrides,
+  ...(isCustom() ? {custom: {...scope.custom, currency: scope.currency}} : {})});
 const fmtv = (i, v) => i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit === "%/yr" ? (v * 100).toFixed(2) + "%/yr" : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + "bn" : (+v.toPrecision(4)).toLocaleString("en-US")) + (i.unit ? " " + i.unit : "");
 const money = (v, k) => v == null ? "n/a" : v * k >= 1e9 ? (v * k / 1e9).toFixed(1) + "bn" : (v * k / 1e6).toFixed(1) + "m";
 const KIND = {sourced: "Sourced", derived: "Derived", assumption: "Assumption", user: "User"};
@@ -117,6 +124,7 @@ const later = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
 
 function buildSteps() {
   const S = [{t: "scope"}], seen = new Set();
+  if (isCustom()) S.push({t: "define"});
   if (mode === "ai") return S.concat([{t: "pick"}]);
   R.methods.forEach(m => {
     S.push({t: "intro", m});
@@ -132,20 +140,21 @@ function buildSteps() {
 /* ------------------------------------------------------------ popup */
 function openModal(m, at) {
   mode = m; $("ov").classList.remove("hide"); steps = [{t: "scope"}]; step = 0;
-  if (R && at != null) { steps = buildSteps(); step = at; }
+  if (R && at != null) { steps = buildSteps(); step = typeof at === "number" ? at : Math.max(steps.findIndex(x => x.t === at), 0); }
   render();
 }
 function closeModal() { $("ov").classList.add("hide"); }
 
 function updateRun() {
-  const s = steps[step]; if (!R || !s || ["scope", "pick"].includes(s.t)) { $("run").innerHTML = ""; return; }
+  const s = steps[step]; if (!R || !s || ["scope", "define", "pick"].includes(s.t)) { $("run").innerHTML = ""; return; }
   $("run").innerHTML = R.methods.map(m => `${esc(m.label.split(" ")[0])}: <b>${esc(m.display)}</b>`).join(" · ") + ` · Estimate: <b>${esc(R.tam.display.base)}</b>`;
 }
 
 function render() {
   const s = steps[step], n = steps.length;
   $("pb").style.width = ((step + 1) / n * 100) + "%";
-  $("dh").textContent = s.t === "scope" ? "Scope" : s.t === "pick" ? "AI research" : s.t === "review" ? "Review" : `${s.m.label.split(" - ")[0]} · step ${step} of ${n - 2}`;
+  const base = steps.some(x => x.t === "define") ? 1 : 0;
+  $("dh").textContent = {scope: "Scope", define: "Your inputs", pick: "AI research", review: "Review"}[s.t] || `${s.m.label.split(" - ")[0]} · step ${step - base} of ${n - 2 - base}`;
   $("back").disabled = step === 0;
   $("next").textContent = s.t === "review" ? "See estimate" : s.t === "pick" ? "Run research" : "Next";
   $("db").innerHTML = VIEW[s.t](s); $("db").scrollTop = 0; WIRE[s.t] && WIRE[s.t](s); updateRun();
@@ -153,18 +162,34 @@ function render() {
 
 const VIEW = {
   scope() {
-    const secs = CAT.sectors, s = sec() || secs[0];
+    const c = isCustom(), s = c ? null : CAT.sectors.find(x => x.id === scope.sector), yr = scope.year || (s ? s.default_base_year : 2025);
+    const shown = c ? scope.custom.name : (scope.pick ? scope.pick.title : s.name);
     return `<h2>What are we sizing?</h2>
       <div class="fields">
-        <div style="grid-column:1/-1"><label>Service</label><select id="f-sector">${secs.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
-        <div style="grid-column:1/-1"><label>Customer segment</label><select id="f-segment">${s.segments.map(x => `<option value="${esc(x.id)}" ${x.id === scope.segment ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></div>
-        <div><label>Base year</label><input id="f-year" type="number" min="2018" max="2035" value="${esc(scope.year || s.default_base_year)}"></div>
-        <div><label>Currency</label><select id="f-cur">${CAT.currencies.map(c => `<option ${c === (scope.currency || "USD") ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+        <div style="grid-column:1/-1"><label>Industry</label>
+          <div class="cb"><input type="text" id="f-q" autocomplete="off" placeholder="Search ${INDS.industries.length.toLocaleString("en-US")} industries, or type a name" value="${esc(shown)}"><div class="cblist hide" id="cb"></div></div></div>
+        ${c ? `<div style="grid-column:1/-1" class="note">No sourced data for this industry yet. You will enter the inputs yourself, and each one is labelled as yours.</div>
+          <div><label>Geography</label><input type="text" id="f-geo" value="${esc(scope.custom.geography)}"></div>
+          <div><label>Customer segment</label><input type="text" id="f-seg" value="${esc(scope.custom.segment)}"></div>`
+        : `<div style="grid-column:1/-1"><label>Customer segment</label><select id="f-segment">${s.segments.map(x => `<option value="${esc(x.id)}" ${x.id === scope.segment ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></div>
+          <div style="grid-column:1/-1" class="mute">${esc(s.geography)} · sourced data available</div>`}
+        <div><label>Base year</label><input id="f-year" type="number" min="2018" max="2035" value="${esc(yr)}"></div>
+        <div><label>Currency</label><select id="f-cur">${CAT.currencies.map(x => `<option ${x === (scope.currency || "USD") ? "selected" : ""}>${x}</option>`).join("")}</select></div>
       </div>
-      <p class="mute" style="margin:12px 0 0">${esc(s.geography)}</p>
       <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button>
         <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
         <button class="btn o" id="ask-b" style="margin-top:8px;padding:6px 14px">Fill in</button> <span class="mute" id="ask-r"></span></div></div>`;
+  },
+  define() {
+    const G = {top_down: "Top-down: what the industry earns", bottom_up: "Bottom-up: who buys, and what they spend"}, cur = scope.currency;
+    const inp = scope.custom.inputs;
+    const val = (f, k) => { const v = (inp[f.name] || {})[k]; return v == null || v === "" ? "" : f.kind === "pct" ? +(v * 100).toPrecision(6) : v; };
+    const suf = f => f.kind === "pct" ? " (%)" : f.kind === "money" ? ` (${cur})` : "";
+    return `<h2>Your inputs</h2><div class="mute">Low and high are optional. Leave them empty for a range of ±20%.</div>` + ["top_down", "bottom_up"].map(m => `<div class="cap" style="margin-top:18px">${G[m]}</div>` +
+      INDS.fields.filter(f => f.method === m).map(f => `<div class="fld"><div class="fh"><b>${esc(f.label)}</b><span class="mute">${esc(f.hint)}</span></div>
+        <div class="trio ${f.kind === "year" ? "one" : ""}"><div><label>Value${suf(f)}</label><input type="number" step="any" data-f="${f.name}" data-k="value" value="${esc(val(f, "value"))}"></div>
+        ${f.kind === "year" ? "" : `<div><label>Low</label><input type="number" step="any" data-f="${f.name}" data-k="low" placeholder="auto" value="${esc(val(f, "low"))}"></div><div><label>High</label><input type="number" step="any" data-f="${f.name}" data-k="high" placeholder="auto" value="${esc(val(f, "high"))}"></div>`}</div>
+        <input type="text" data-f="${f.name}" data-k="basis" placeholder="Basis: paste a source link or write a note" value="${esc((inp[f.name] || {}).basis || "")}"></div>`).join("")).join("") + `<div class="f error" id="def-err" style="margin-top:8px"></div>`;
   },
   intro(s) {
     const idx = R.methods.indexOf(s.m) + 1;
@@ -177,8 +202,8 @@ const VIEW = {
     const lo = Math.min(i.low ?? i.value, i.value), hi = Math.max(i.high ?? i.value, i.value), sp = hi - lo;
     const edited = i.name in overrides;
     const backing = i.kind === "assumption"
-      ? `<div class="why"><div class="cap">Why this value</div>${esc(i.rationale)}</div>
-         <div class="why"><div class="cap">Evidence</div>No public figure exists for this input. It is an analyst judgement, so it comes with a range: ${esc(fmtv(i, i.low))} to ${esc(fmtv(i, i.high))}.
+      ? `<div class="why"><div class="cap">${i.origin === "user" ? "Your basis" : "Why this value"}</div>${esc(i.rationale)}</div>
+         <div class="why"><div class="cap">Evidence</div>${i.origin === "user" ? `Entered by you${i.source_url ? ": " + link(i.source_url, "your link") : ""}. Range: ` : "No public figure exists for this input. It is an analyst judgement, so it comes with a range: "}${esc(fmtv(i, i.low))} to ${esc(fmtv(i, i.high))}.
          <div style="margin-top:6px"><button class="link" id="ai-why">Ask AI to back this up</button></div><div id="ai-out"></div></div>`
       : `<div class="why"><div class="cap">${i.kind === "sourced" ? "Source" : "How it was calculated"}</div>
          ${i.source_url ? link(i.source_url, i.source_title) + `<div class="mute">Retrieved ${esc(i.retrieved_at)} · ${esc(i.origin)}</div>` : ""}
@@ -204,18 +229,42 @@ const VIEW = {
 };
 const WIRE = {
   scope() {
-    const sync = () => { scope = {sector: $("f-sector").value, segment: $("f-segment").value, year: $("f-year").value, currency: $("f-cur").value}; };
-    $("f-sector").onchange = () => { scope.sector = $("f-sector").value; scope.segment = null; scope.year = null; overrides = {}; R = null; render(); };
-    ["f-segment", "f-year", "f-cur"].forEach(id => $(id).onchange = () => { sync(); overrides = {}; R = null; });
+    const reset = () => { overrides = {}; R = null; }, q = $("f-q"), box = $("cb");
+    const pack = id => { const s = CAT.sectors.find(x => x.id === id); scope = {...scope, sector: id, segment: s.segments[0].id, year: s.default_base_year, pick: {title: s.name, code: s.naics}}; reset(); render(); };
+    const manual = (name, code) => { scope = {...scope, sector: "custom", pick: null, custom: {...scope.custom, name: name || "", naics: code || "", inputs: scope.custom.name === name ? scope.custom.inputs : {}}}; reset(); render(); if (!name) $("f-q").focus(); };
+    let list = [];
+    const show = () => {
+      const k = q.value.trim().toLowerCase(), packs = Object.entries(INDS.packs);
+      const hit = it => !k || it.title.toLowerCase().includes(k) || it.code.startsWith(k) || (INDS.sectors[it.sector] || "").toLowerCase().includes(k);
+      const all = INDS.industries.filter(hit).sort((a, b) => (b.code in INDS.packs) - (a.code in INDS.packs));
+      list = all.slice(0, 40);
+      box.innerHTML = list.map((it, n) => `<div class="opt" data-n="${n}"><span>${esc(it.title)} <small>${esc(INDS.sectors[it.sector] || "")}</small></span><small>${it.code in INDS.packs ? "Sourced data · " : ""}${esc(it.code)}</small></div>`).join("")
+        + (all.length > 40 ? `<div class="opt"><small>${all.length - 40} more. Keep typing to narrow down.</small></div>` : "")
+        + `<div class="opt add" data-n="add">+ ${k ? `Add “${esc(q.value.trim())}” as a new industry` : "Add an industry that is not listed"}</div>`;
+      box.classList.remove("hide");
+    };
+    q.onfocus = () => { q.select(); show(); }; q.oninput = show;
+    box.onmousedown = e => {
+      const o = e.target.closest(".opt"); if (!o || o.dataset.n === undefined) return; e.preventDefault();
+      if (o.dataset.n === "add") return manual(q.value.trim() === (scope.custom.name || (scope.pick || {}).title) ? "" : q.value.trim(), "");
+      const it = list[+o.dataset.n]; INDS.packs[it.code] ? pack(INDS.packs[it.code]) : manual(it.title, it.code);
+    };
+    q.onblur = () => box.classList.add("hide");
+    if (isCustom()) {
+      $("f-geo").onchange = () => scope.custom.geography = $("f-geo").value; $("f-seg").onchange = () => scope.custom.segment = $("f-seg").value;
+      q.onchange = () => { if (isCustom() && q.value.trim() !== scope.custom.name) { scope.custom.name = q.value.trim(); scope.custom.naics = ""; } };
+    } else $("f-segment").onchange = () => { scope.segment = $("f-segment").value; reset(); };
+    $("f-year").onchange = () => { scope.year = $("f-year").value; reset(); };
+    $("f-cur").onchange = () => { scope.currency = $("f-cur").value; reset(); };
     $("ask-t").onclick = () => $("ask").classList.toggle("hide");
     $("ask-b").onclick = async () => {
       if (!$("q").value.trim()) return;
       const it = await (await api("interpret", {question: $("q").value})).json();
-      if (it.sector_id) { scope = {sector: it.sector_id, segment: it.segment, year: it.base_year, currency: $("f-cur").value}; overrides = {}; R = null; render(); }
-      else $("ask-r").textContent = "No matching service yet.";
+      if (it.sector_id) { pack(it.sector_id); if (it.segment) scope.segment = it.segment; if (it.base_year) scope.year = it.base_year; render(); }
+      else $("ask-r").textContent = "No sourced data for that. Search the list or add it as a new industry.";
     };
-    sync();
   },
+  define() {},
   input(s) {
     const i = R.inputs.find(x => x.name === s.n), sl = $("sl");
     if (sl) {
@@ -234,14 +283,33 @@ const WIRE = {
 
 $("next").onclick = async () => {
   const s = steps[step];
+  if (s.t === "scope" && isCustom()) {
+    if (!scope.custom.name.trim()) { $("f-q").focus(); return; }
+    steps = [{t: "scope"}, {t: "define"}]; step = 1; render(); return;
+  }
+  if (s.t === "define") {
+    const err = collectDefine(); if (err) { $("def-err").textContent = err; return; }
+    overrides = {}; $("next").disabled = true; const ok = await run(); $("next").disabled = false; if (!ok) return;
+    steps = buildSteps(); step = 2; render(); return;
+  }
   if (s.t === "scope") {
-    if (!scope.sector) scope = {sector: $("f-sector").value, segment: $("f-segment").value, year: $("f-year").value, currency: $("f-cur").value};
     $("next").disabled = true; const ok = await run(); $("next").disabled = false; if (!ok) return;
     steps = buildSteps();
   } else if (s.t === "review") { closeModal(); showRes(); return; }
   else if (s.t === "pick") { $("aimsg").innerHTML = picked.size ? `<div class="f">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; return; }
   step = Math.min(step + 1, steps.length - 1); render();
 };
+function collectDefine() {
+  const out = {};
+  for (const f of INDS.fields) {
+    const g = k => { const el = $("db").querySelector(`[data-f="${f.name}"][data-k="${k}"]`); return el ? el.value.trim() : ""; };
+    const num = k => { const v = g(k); return v === "" ? null : (f.kind === "pct" ? +v / 100 : +v); };
+    if (g("value") === "") return `Missing: ${f.label}`;
+    if (f.unit === "share" && (num("value") < 0 || num("value") > 1)) return `${f.label} must be between 0 and 100`;
+    out[f.name] = {value: num("value"), low: num("low"), high: num("high"), basis: g("basis")};
+  }
+  scope.custom.inputs = out; return "";
+}
 $("back").onclick = () => { step = Math.max(step - 1, 0); render(); };
 $("x").onclick = closeModal;
 $("ov").onclick = e => { if (e.target === $("ov")) closeModal(); };
@@ -274,14 +342,15 @@ function paintRes() {
 
 /* ------------------------------------------------------------ nav */
 document.querySelectorAll(".choice").forEach(b => b.onclick = () => openModal(b.dataset.m));
-$("edit").onclick = () => openModal("tri", 2);
-$("tryai").onclick = () => openModal("ai", 1);
+$("edit").onclick = () => openModal("tri", "input");
+$("tryai").onclick = () => openModal("ai", "pick");
 $("home").onclick = () => { $("res").classList.add("hide"); $("land").classList.remove("hide"); };
 
 (async () => {
-  CAT = await (await api("catalogue")).json();
+  CAT = await (await api("catalogue")).json(); INDS = await (await api("industries")).json();
   const s = CAT.sectors.find(x => x.id === P.get("sector")) || CAT.sectors[0];
-  scope = {sector: s.id, segment: P.get("segment") || s.segments[0]?.id, year: P.get("year") || s.default_base_year, currency: P.get("currency") || "USD"};
+  scope = {sector: s.id, segment: P.get("segment") || s.segments[0]?.id, year: P.get("year") || s.default_base_year, currency: P.get("currency") || "USD",
+    pick: {title: s.name, code: s.naics}, custom: {name: "", naics: "", geography: "United States", segment: "All customers", inputs: {}}};
   if (P.get("embed")) document.querySelector(".lt").classList.add("hide");
   if (P.get("view") === "res") { await run(); showRes(); }
   if (P.get("step")) { await run(); openModal("tri", +P.get("step")); }

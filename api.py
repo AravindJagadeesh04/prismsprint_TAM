@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from tam import service
 from tam.config import ConfigError
+from tam.custom import CustomError
 
 WEB = Path(__file__).parent / "web"
 app = FastAPI(title="Prism TAM Sizer", version="0.2.0")
@@ -30,6 +31,7 @@ class SizeReq(BaseModel):
     currency: Optional[str] = None
     mode: Optional[str] = None                 # "live" | "offline"
     overrides: dict[str, float] = {}           # input name -> edited value
+    custom: Optional[dict] = None              # manual industry definition (see tam/custom.py)
 
 
 class AskReq(BaseModel):
@@ -43,13 +45,18 @@ class ExplainReq(SizeReq):
 def _guard(fn, *a):
     try:
         return fn(*a)
-    except (ConfigError, KeyError, ValueError) as e:
+    except (ConfigError, CustomError, KeyError, ValueError) as e:
         raise HTTPException(400, str(e)) from e
 
 
 @app.get("/api/catalogue")
 def catalogue():
     return service.catalogue()
+
+
+@app.get("/api/industries")
+def industries():
+    return service.industries()
 
 
 @app.post("/api/size")
