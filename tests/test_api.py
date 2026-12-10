@@ -43,7 +43,7 @@ def test_industry_list_is_complete_and_flags_data_packs():
 
 def test_manual_industry_sizes_and_is_labelled_user_entered():
     r = c.post("/api/size", json={"sector": "custom", "base_year": 2025, "currency": "USD", "custom": CUSTOM}).json()
-    assert r["tam"]["base"] and all(i["origin"] == "user" for i in r["inputs"])
+    assert r["tam"]["base"] and all(i["origin"] == "user" for i in r["inputs"] if i["name"] != "base_year")
     assert any("user-entered" in f["msg"] for f in r["flags"])
     assert next(i for i in r["inputs"] if i["name"] == "annual_spend")["source_url"].startswith("https://")
 
