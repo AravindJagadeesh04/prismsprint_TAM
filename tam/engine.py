@@ -191,7 +191,8 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
                   base, low, high, gap, uniq, fx)
 
 
-FX_COUNTRY = {"INR": "IND", "GBP": "GBR", "JPY": "JPN", "CNY": "CHN", "CAD": "CAN", "AUD": "AUS", "BRL": "BRA"}
+FX_COUNTRY = {"INR": "IND", "GBP": "GBR", "JPY": "JPN", "CNY": "CHN", "CAD": "CAN", "AUD": "AUS", "BRL": "BRA", "EUR": "EMU",
+              "SGD": "SGP", "AED": "ARE", "CHF": "CHE", "ZAR": "ZAF", "KRW": "KOR", "MXN": "MEX", "SAR": "SAU", "IDR": "IDN"}
 
 
 def fx_rate(currency: str) -> Optional[dict]:

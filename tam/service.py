@@ -9,9 +9,10 @@ from pathlib import Path
 from . import custom, engine, report
 from .ai import explain_input, get_provider, interpret_query, narrate
 from .config import list_sectors
+from .engine import FX_COUNTRY
 from .models import ASSUMPTION, KIND_BADGE
 
-CURRENCIES = ["USD", "INR", "GBP", "JPY", "CAD", "AUD"]
+CURRENCIES = sorted({"USD", *FX_COUNTRY})
 
 
 def catalogue() -> dict:

@@ -176,13 +176,12 @@ const VIEW = {
           ${sub === "__other" ? `<div style="grid-column:1/-1"><label>Subset name</label><input type="text" id="f-name" placeholder="e.g. Seat heating modules" value="${esc(scope.subname || "")}"></div>` : ""}` : ""}
         <div id="det" class="${scopeReady() ? "" : "hide"}" style="grid-column:1/-1"><div class="fields">
           <div style="grid-column:1/-1;margin-top:4px"><label>${num(3)} Details</label></div>
-          ${c ? `<div style="grid-column:1/-1" class="note">No sourced data for this one yet. You will enter the inputs yourself, and each one is labelled as yours.</div>
-            <div><label>Geography</label><input type="text" id="f-geo" value="${esc(scope.custom.geography)}"></div>
-            <div><label>Customer segment</label><input type="text" id="f-seg" value="${esc(scope.custom.segment)}"></div>`
-          : s ? `<div style="grid-column:1/-1"><label>Customer segment</label><select id="f-segment">${s.segments.map(x => `<option value="${esc(x.id)}" ${x.id === scope.segment ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></div>
-            <div style="grid-column:1/-1" class="mute">${esc(s.geography)} · sourced data available</div>` : ""}
-          <div><label>Base year</label><input id="f-year" type="number" min="2018" max="2035" value="${esc(yr)}"></div>
-          <div><label>Currency</label><select id="f-cur">${CAT.currencies.map(x => `<option ${x === (scope.currency || "USD") ? "selected" : ""}>${x}</option>`).join("")}</select></div></div></div>
+          ${c ? `<div style="grid-column:1/-1" class="note">No sourced data for this selection. You will enter the inputs yourself, and each one is labelled as yours.</div>` : ""}
+          ${dd("geo", "Geography", c ? GEOS.map(x => [x, x]) : [[s.geography, s.geography]], c ? scope.custom.geography : s.geography, "Type a geography")}
+          ${dd("seg", "Customer segment", c ? SEGS.map(x => [x, x]) : s.segments.map(x => [x.id, x.label]), c ? scope.custom.segment : scope.segment, "Type a customer segment")}
+          ${dd("year", "Base year", YEARS.map(x => [String(x), String(x)]), String(yr), "Type a year", "number")}
+          ${dd("cur", "Currency", CAT.currencies.map(x => [x, x]), scope.currency || "USD", "Type a 3-letter code")}
+        </div></div>
       </div>
       <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button>
         <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
@@ -242,9 +241,9 @@ const WIRE = {
     const pre = q => Object.entries(INDS.aliases).filter(([k]) => k.includes(q) || q.includes(k)).flatMap(([, v]) => v);
     const hit = (x, q, p) => !q || x.title.toLowerCase().includes(q) || x.code.startsWith(q) || p.some(c => x.code.startsWith(c));
     const pickSub = v => {
-      const it = INDS.industries.find(x => x.code === v); scope.sub = v; reset();
+      const it = INDS.industries.find(x => x.code === v); scope.sub = v; scope.adding = null; reset();
       if (INDS.packs[v]) selectPack(INDS.packs[v]); else if (v === "__all") useCustom(INDS.groups[scope.grp], scope.grp); else if (v === "__other") useCustom("", ""); else useCustom(it.title, v);
-      render(); if (v === "__other") $("f-name").focus(); else ($("f-geo") || $("next")).focus();
+      render(); if (v === "__other") $("f-name").focus(); else (isCustom() ? $("f-geo") : $("next")).focus();
     };
     combo($("f-grp"), $("l-grp"), q => {
       const p = q ? pre(q) : [];
@@ -254,7 +253,7 @@ const WIRE = {
       }).filter(Boolean).sort((a, b) => az(a.label, b.label));
       return rows.concat([{value: "__other", label: "Not listed: add manually", add: true}]);
     }, it => {
-      scope.grp = it.value; scope.sub = ""; scope.subname = ""; if (it.value === "__other") useCustom("", ""); reset(); render();
+      scope.grp = it.value; scope.sub = ""; scope.subname = ""; scope.adding = null; if (it.value === "__other") useCustom("", ""); reset(); render();
       ($("f-sub") || $("f-name")).focus();
     });
     if ($("f-sub")) combo($("f-sub"), $("l-sub"), q => {
@@ -266,10 +265,15 @@ const WIRE = {
       const v = $("f-name").value.trim(); scope.subname = v;
       useCustom(scope.grp === "__other" ? v : v ? `${INDS.groups[scope.grp]}: ${v}` : "", ""); ready();
     };
-    if ($("f-geo")) { $("f-geo").onchange = () => scope.custom.geography = $("f-geo").value; $("f-seg").onchange = () => scope.custom.segment = $("f-seg").value; }
-    if ($("f-segment")) $("f-segment").onchange = () => { scope.segment = $("f-segment").value; reset(); };
-    $("f-year").onchange = () => { scope.year = $("f-year").value; reset(); };
-    $("f-cur").onchange = () => { scope.currency = $("f-cur").value; reset(); };
+    ["geo", "seg", "year", "cur"].forEach(key => {
+      const sel = $("f-" + key), inp = $("f-" + key + "-new");
+      sel.onchange = () => {
+        const was = scope.adding; reset();
+        if (sel.value === "__add") { if (!isCustom() && (key === "geo" || key === "seg")) toCustom(); setVal(key, ""); scope.adding = key; render(); $("f-" + key + "-new").focus(); return; }
+        scope.adding = null; setVal(key, sel.value); if (was === key) render();
+      };
+      if (inp) inp.oninput = () => { reset(); setVal(key, inp.value.trim()); };
+    });
     $("ask-t").onclick = () => $("ask").classList.toggle("hide");
     $("ask-b").onclick = async () => {
       if (!$("q").value.trim()) return;
@@ -313,6 +317,28 @@ $("next").onclick = async () => {
   else if (s.t === "pick") { $("aimsg").innerHTML = picked.size ? `<div class="f">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; return; }
   step = Math.min(step + 1, steps.length - 1); render();
 };
+const GEOS = ["Africa", "Argentina", "Asia-Pacific", "Australia", "Brazil", "Canada", "China", "Egypt", "Europe", "France", "Germany", "Global", "India", "Indonesia", "Israel", "Italy",
+  "Japan", "Kenya", "Latin America", "Malaysia", "Mexico", "Middle East", "Netherlands", "Nigeria", "Pakistan", "Philippines", "Poland", "Russia", "Saudi Arabia", "Singapore", "South Africa",
+  "South Korea", "Spain", "Sweden", "Switzerland", "Thailand", "Turkey", "United Arab Emirates", "United Kingdom", "United States", "Vietnam"];
+const SEGS = ["All customers", "Businesses (B2B)", "Consumers (B2C)", "Education institutions", "Government", "Healthcare providers", "Large enterprises", "Small and medium businesses"];
+const YEARS = Array.from({length: 13}, (_, i) => 2018 + i);
+/* a native dropdown with a trailing "+ Add new" that reveals a text box; values not in the list are kept as added options */
+function dd(key, label, opts, cur, ph, type) {
+  const adding = scope.adding === key, known = opts.some(o => o[0] === cur);
+  return `<div><label>${label}</label><select id="f-${key}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur && !adding ? "selected" : ""}>${esc(l)}</option>`).join("")}
+    ${cur && !known && !adding ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : ""}<option value="__add" ${adding ? "selected" : ""}>+ Add new</option></select>
+    ${adding ? `<input ${type === "number" ? 'type="number"' : 'type="text"'} id="f-${key}-new" placeholder="${ph}" value="${known ? "" : esc(cur)}" style="margin-top:6px">` : ""}</div>`;
+}
+function setVal(key, v) {
+  if (key === "geo") scope.custom.geography = v;
+  else if (key === "seg") { if (isCustom()) scope.custom.segment = v; else scope.segment = v; }
+  else if (key === "year") scope.year = v;
+  else scope.currency = (v || "USD").toUpperCase().slice(0, 3);
+}
+function toCustom() {   // adding a geography or segment to a sourced industry means no sourced data: switch to manual inputs
+  const s = CAT.sectors.find(x => x.id === scope.sector), seg = s.segments.find(x => x.id === scope.segment);
+  useCustom(s.name, s.naics); scope.custom.geography = s.geography; scope.custom.segment = seg ? seg.label : "All customers";
+}
 function combo(inp, box, items, pick) {
   let list = [], act = -1, typed = false;
   const paint = () => {

@@ -54,3 +54,11 @@ def test_manual_industry_sizes_and_is_labelled_user_entered():
 def test_manual_industry_rejects_missing_input():
     bad = {**CUSTOM, "inputs": {**CUSTOM["inputs"], "customers": {}}}
     assert c.post("/api/size", json={"sector": "custom", "custom": bad}).status_code == 400
+
+
+def test_manual_industry_accepts_any_currency_code_and_lists_are_sorted():
+    r = c.post("/api/size", json={"sector": "custom", "base_year": 2025, "currency": "QAR",
+                                  "custom": {**CUSTOM, "currency": "QAR", "geography": "Qatar"}}).json()
+    assert r["currency"] == "QAR" and "QAR" in r["tam"]["display"]["base"]
+    cur = c.get("/api/catalogue").json()["currencies"]
+    assert cur == sorted(cur) and "EUR" in cur
