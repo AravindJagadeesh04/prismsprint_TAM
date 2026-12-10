@@ -46,7 +46,7 @@ def test_industry_list_is_complete_and_flags_data_packs():
 
 def test_manual_industry_sizes_and_is_labelled_user_entered():
     r = c.post("/api/size", json={"sector": "custom", "base_year": 2025, "currency": "USD", "custom": CUSTOM}).json()
-    assert r["tam"]["base"] and all(i["origin"] == "user" for i in r["inputs"] if i["name"] != "base_year")
+    assert r["tam"]["base"] and all(i["origin"] == "user" for i in r["inputs"] if i["name"] != "base_year" and not i["group"])
     assert any("user-entered" in f["msg"] for f in r["flags"])
     assert next(i for i in r["inputs"] if i["name"] == "annual_spend")["source_url"].startswith("https://")
 
@@ -68,3 +68,13 @@ def test_geography_lists_cover_countries_and_regions():
     g = c.get("/api/catalogue").json()["geographies"]
     assert len(g["countries"]) > 200 and "India" in g["countries"] and "World" in g["regions"]
     assert g["countries"] == sorted(g["countries"]) and g["regions"] == sorted(g["regions"])
+
+
+def test_funnel_sam_som_follow_the_shares_and_respond_to_edits():
+    r = c.post("/api/size", json={"sector": "janitorial_us", "mode": "offline"}).json()
+    f = r["funnel"]
+    assert abs(f["sam"]["base"] - r["tam"]["base"] * f["sam_share"]) < 1
+    assert f["som"]["base"] < f["sam"]["base"] < r["tam"]["base"]
+    assert any("placeholder" in x["msg"] for x in r["flags"])
+    e = c.post("/api/size", json={"sector": "janitorial_us", "mode": "offline", "overrides": {"win_rate": 0.4}}).json()
+    assert e["funnel"]["som"]["base"] > f["som"]["base"] and e["funnel"]["sam"]["base"] == f["sam"]["base"]

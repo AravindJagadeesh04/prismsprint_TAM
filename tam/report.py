@@ -53,6 +53,7 @@ def to_json(r, narrative: str = "") -> str:
         "sector": r.sector["id"], "segment": r.segment, "geography": r.sector["geography"]["code"],
         "base_year": r.base_year, "currency": r.currency,
         "tam": {"base": r.base, "p10": r.low, "p90": r.high, "method_gap_pct": r.gap_pct},
+        "funnel": r.funnel,
         "methods": {m.id: {"formula": m.formula, "substituted": m.substituted, "value": m.value,
                            "p10": m.p10, "p90": m.p90, "tornado": m.tornado} for m in r.methods.values()},
         "inputs": ledger_rows(r), "flags": r.flags, "fx": r.fx, "narrative": narrative,
@@ -89,6 +90,13 @@ def to_html(r, narrative: str = "") -> str:
                        f"<td class=n>{money(t['tam_at_high'], cur, fx)}</td></tr>" for t in tor)
     fx_note = (f"<p class=small>Converted at {fx['rate']:.2f} {fx['currency']}/USD (World Bank official rate, "
                f"{fx['year']}; <a href='{e(fx['source_url'])}'>source</a>).</p>") if fx else ""
+    fu = r.funnel
+    funnel_html = "" if not fu else (
+        "<h2>Market funnel</h2><table><tr><th>Stage</th><th>Value</th><th>P10 to P90</th><th>Share of TAM</th></tr>"
+        f"<tr><td>TAM</td><td class=n>{money(r.base, cur, fx)}</td><td class=n>{money(r.low, cur, fx)} to {money(r.high, cur, fx)}</td><td class=n>100%</td></tr>"
+        f"<tr><td>SAM (serviceable)</td><td class=n>{money(fu['sam']['base'], cur, fx)}</td><td class=n>{money(fu['sam']['low'], cur, fx)} to {money(fu['sam']['high'], cur, fx)}</td><td class=n>{fu['sam_share']:.0%}</td></tr>"
+        f"<tr><td>SOM (obtainable)</td><td class=n>{money(fu['som']['base'], cur, fx)}</td><td class=n>{money(fu['som']['low'], cur, fx)} to {money(fu['som']['high'], cur, fx)}</td><td class=n>{fu['som_share']:.1%}</td></tr></table>"
+        "<p class=small>SAM and SOM shares are the user's own inputs (placeholders unless edited).</p>")
     return f"""<!doctype html><html><head><meta charset=utf-8><title>TAM - {e(r.sector['name'])}</title>
 <style>body{{font:13px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1d1d1f;max-width:960px;margin:24px auto;padding:0 20px}}
 h1{{font-size:20px;margin:0}}h2{{font-size:14px;margin:18px 0 6px;border-bottom:1px solid #ddd;padding-bottom:3px}}
@@ -103,7 +111,7 @@ code{{font-size:11px}}.small{{font-size:11px;color:#666}}li.warn{{color:#9a6700}
 <div>Method gap<b>{f"{r.gap_pct:.0%}" if r.gap_pct is not None else "n/a"}</b></div></div>{fx_note}
 <p>{e(narrative)}</p>
 <h2>Methods (triangulated)</h2><table><tr><th>Method</th><th>Value</th><th>P10 to P90</th><th>Calculation</th></tr>{meth_rows}</table>
-<h2>Sensitivity (inputs that move the TAM most)</h2><table><tr><th>Input</th><th>TAM at low</th><th>TAM at high</th></tr>{tor_rows}</table>
+{funnel_html}<h2>Sensitivity (inputs that move the TAM most)</h2><table><tr><th>Input</th><th>TAM at low</th><th>TAM at high</th></tr>{tor_rows}</table>
 <h2>Inputs &amp; provenance</h2><table><tr><th>Input</th><th>Type</th><th>Value</th><th>Range</th><th>Source / rationale</th><th>Retrieved</th></tr>{led}</table>
 <h2>Flags &amp; data gaps</h2><ul>{flags or '<li>None</li>'}</ul>
 <p class=small>Base = mean of methods; range = P10/P90 of a 20,000-draw Monte Carlo (triangular distributions on ranged inputs, seed 42).

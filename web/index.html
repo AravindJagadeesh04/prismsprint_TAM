@@ -135,6 +135,10 @@ function buildSteps() {
       seen.add(n); S.push({t: "input", m, n});
     });
   });
+  if (R && R.funnel) ["sam", "som"].forEach(stage => {
+    S.push({t: "fintro", stage});
+    R.inputs.filter(i => i.group === stage).forEach(i => S.push({t: "input", m: {label: stage === "sam" ? "SAM - serviceable market" : "SOM - obtainable market"}, n: i.name}));
+  });
   return S.concat([{t: "review"}]);
 }
 
@@ -148,14 +152,14 @@ function closeModal() { $("ov").classList.add("hide"); }
 
 function updateRun() {
   const s = steps[step]; if (!R || !s || ["scope", "define", "pick"].includes(s.t)) { $("run").innerHTML = ""; return; }
-  $("run").innerHTML = R.methods.map(m => `${esc(m.label.split(" ")[0])}: <b>${esc(m.display)}</b>`).join(" · ") + ` · Estimate: <b>${esc(R.tam.display.base)}</b>`;
+  $("run").innerHTML = R.methods.map(m => `${esc(m.label.split(" ")[0])}: <b>${esc(m.display)}</b>`).join(" · ") + ` · TAM: <b>${esc(R.tam.display.base)}</b>` + (R.funnel ? ` · SAM: <b>${esc(R.funnel.sam.display.base)}</b> · SOM: <b>${esc(R.funnel.som.display.base)}</b>` : "");
 }
 
 function render() {
   const s = steps[step], n = steps.length;
   $("pb").style.width = ((step + 1) / n * 100) + "%";
   const base = steps.some(x => x.t === "define") ? 1 : 0;
-  $("dh").textContent = {scope: "Scope", define: "Your inputs", pick: "AI research", review: "Review"}[s.t] || `${s.m.label.split(" - ")[0]} · step ${step - base} of ${n - 2 - base}`;
+  $("dh").textContent = {scope: "Scope", define: "Your inputs", pick: "AI research", review: "Review", fintro: s.stage === "sam" ? "SAM" : "SOM"}[s.t] || `${s.m.label.split(" - ")[0]} · step ${step - base} of ${n - 2 - base}`;
   $("back").disabled = step === 0; $("next").disabled = s.t === "scope" && !scopeReady();
   $("next").textContent = s.t === "review" ? "See estimate" : s.t === "pick" ? "Run research" : "Next";
   $("db").style.minHeight = ["scope", "define"].includes(s.t) ? "min(470px, 70vh)" : ""; $("db").innerHTML = VIEW[s.t](s); $("db").scrollTop = 0; WIRE[s.t] && WIRE[s.t](s); updateRun();
@@ -210,7 +214,7 @@ const VIEW = {
     const edited = i.name in overrides;
     const backing = i.kind === "assumption"
       ? `<div class="why"><div class="cap">${i.origin === "user" ? "Your basis" : "Why this value"}</div>${esc(i.rationale)}</div>
-         <div class="why"><div class="cap">Evidence</div>${i.origin === "user" ? `Entered by you${i.source_url ? ": " + link(i.source_url, "your link") : ""}. Range: ` : "No public figure exists for this input. It is an analyst judgement, so it comes with a range: "}${esc(fmtv(i, i.low))} to ${esc(fmtv(i, i.high))}.
+         <div class="why"><div class="cap">Evidence</div>${i.group ? "This depends on your company, so no public source exists. The starting value is a placeholder: replace it with your own figure." : i.origin === "user" ? `Entered by you${i.source_url ? ": " + link(i.source_url, "your link") : ""}. Range: ` : "No public figure exists for this input. It is an analyst judgement, so it comes with a range: "}${esc(fmtv(i, i.low))} to ${esc(fmtv(i, i.high))}.
          <div style="margin-top:6px"><button class="link" id="ai-why">Ask AI to back this up</button></div><div id="ai-out"></div></div>`
       : `<div class="why"><div class="cap">${i.kind === "sourced" ? "Source" : "How it was calculated"}</div>
          ${i.source_url ? link(i.source_url, i.source_title) + `<div class="mute">Retrieved ${esc(i.retrieved_at)} · ${esc(i.origin)}</div>` : ""}
@@ -222,15 +226,27 @@ const VIEW = {
         <div class="ends"><span>${esc(fmtv(i, lo))}</span><span id="ed">${edited ? "edited · " : ""}<button class="link" id="rs0">reset</button></span><span>${esc(fmtv(i, hi))}</span></div>` : `<div class="mute">Fixed: taken directly from the source.</div>`}
       ${backing}`;
   },
+  fintro(s) {
+    const F = R.funnel, sam = s.stage === "sam";
+    return `<span class="tag solid">${sam ? "Step 1 of 2: narrow the market" : "Step 2 of 2: win your share"}</span>
+      <h2 style="margin-top:12px">${sam ? "SAM: Serviceable available market" : "SOM: Serviceable obtainable market"}</h2>
+      <p style="font-size:16px">${sam ? "The TAM is everything that could be bought. Your SAM is the part you can actually serve, given where you operate, who your offer fits and how you reach buyers."
+        : "Your SAM is what you can serve. Your SOM is the part you can realistically win in the short to medium term, given your win rate and delivery capacity."}</p>
+      <div class="why"><div class="cap">Formula</div><pre style="margin:6px 0 0">${sam ? "SAM = TAM × places you serve × customer fit × channel reach" : "SOM = SAM × win rate × delivery capacity"}</pre></div>
+      <div class="val" style="font-size:30px">${sam ? esc(R.tam.display.base) + " → " + esc(F.sam.display.base) : esc(F.sam.display.base) + " → " + esc(F.som.display.base)}</div>
+      <div class="mute">${sam ? "TAM to SAM" : "SAM to SOM"} · the shares on the next screens start as placeholders. Set your own.</div>`;
+  },
   review() {
     const ed = Object.keys(overrides).map(n => R.inputs.find(i => i.name === n)).filter(Boolean);
     return `<h2>Your estimate</h2><div class="val">${esc(R.tam.display.base)}</div><div class="mute">${esc(R.tam.display.low)} to ${esc(R.tam.display.high)}</div>
       <div class="card">${R.methods.map(m => `<div class="bl" style="grid-template-columns:1fr auto"><div>${esc(m.label.split(" - ")[0])}</div><div class="n">${esc(m.display)}</div></div>`).join("")}</div>
+      ${R.funnel ? `<div class="card"><div class="bl" style="grid-template-columns:1fr auto"><div><b>SAM</b> <span class="mute">serviceable</span></div><div class="n">${esc(R.funnel.sam.display.base)}</div></div>
+        <div class="bl" style="grid-template-columns:1fr auto"><div><b>SOM</b> <span class="mute">obtainable</span></div><div class="n">${esc(R.funnel.som.display.base)}</div></div></div>` : ""}
       <div class="why"><div class="cap">Changed by you</div>${ed.length ? ed.map(i => `${esc(i.label)}: ${esc(fmtv(i, i.original))} → <b>${esc(fmtv(i, overrides[i.name]))}</b>`).join("<br>") : "Nothing. All values are the defaults."}</div>`;
   },
   pick() {
     const sw = {}; R.methods.forEach(m => m.tornado.forEach(t => sw[t.input] = Math.max(sw[t.input] || 0, t.swing_pct || 0)));
-    const c = R.inputs.filter(i => i.adjustable).sort((a, b) => (sw[b.name] || 0) - (sw[a.name] || 0));
+    const c = R.inputs.filter(i => i.adjustable && !i.group).sort((a, b) => (sw[b.name] || 0) - (sw[a.name] || 0));
     return `<h2>Which inputs should AI research?</h2>${c.map(i => `<label class="pick"><input type="checkbox" data-p="${esc(i.name)}" ${picked.has(i.name) ? "checked" : ""}><span style="flex:1">${esc(i.label)}</span><span class="mute">${esc(fmtv(i, i.original))}</span></label>`).join("")}<div id="aimsg"></div>`;
   },
 };
@@ -383,6 +399,14 @@ document.onkeydown = e => {
 
 /* ------------------------------------------------------------ results */
 function showRes() { $("land").classList.add("hide"); $("res").classList.remove("hide"); paintRes(); }
+function funnelCard(t) {
+  const F = R.funnel, rows = [["TAM", t.display.base, t.display.low, t.display.high, t.base, 100], ["SAM", F.sam.display.base, F.sam.display.low, F.sam.display.high, F.sam.base, F.sam_share * 100],
+    ["SOM", F.som.display.base, F.som.display.low, F.som.display.high, F.som.base, F.som_share * 100]];
+  return `<div class="card"><div class="cap" style="margin-bottom:8px">Market funnel</div>${rows.map(([n, b, lo, hi, v, pct]) => `<div class="bl" style="grid-template-columns:50px 1fr 150px"><div><b>${n}</b></div>
+    <div class="bar"><i style="left:0;width:${Math.max(pct, 1.5).toFixed(1)}%;background:var(--navy);opacity:${n === "TAM" ? .25 : n === "SAM" ? .55 : 1}"></i></div>
+    <div class="n">${esc(b)}<div class="mute" style="font-weight:400;font-size:12px">${esc(lo)} – ${esc(hi)} · ${pct >= 10 ? pct.toFixed(0) : pct.toFixed(1)}%</div></div></div>`).join("")}
+    <div class="mute" style="font-size:12px">SAM and SOM shares come from your own inputs. Edit them with "Edit assumptions".</div></div>`;
+}
 function paintRes() {
   const s = sec(), seg = s.segments.find(x => x.id === R.segment), open = [...document.querySelectorAll("#out details[open]")].map(d => d.id);
   $("rt").textContent = s.name; $("rs").textContent = [s.geography, seg && seg.label, R.base_year].filter(Boolean).join(" · ");
@@ -393,10 +417,12 @@ function paintRes() {
   const det = (id, title, body) => `<details id="${id}"><summary>${title}</summary>${body}</details>`;
   $("out").innerHTML = `<div class="tiles">${tile(t.display.base, "Base TAM · " + R.currency, "main")}${tile(t.display.low, "Low · P10")}${tile(t.display.high, "High · P90")}${tile(t.gap_pct == null ? "n/a" : Math.round(t.gap_pct * 100) + "%", "Method gap")}</div>
     <div class="card">${bar("Top-down", ms[0])}${ms[1] ? bar("Bottom-up", ms[1]) : ""}</div>
+    ${R.funnel ? funnelCard(t) : ""}
     ${det("d-calc", "Calculation", R.methods.map(m => `<div class="cap">${esc(m.label.split(" - ")[0])}</div><pre>${esc(m.formula)}\n= ${esc(m.substituted)}\n= ${esc(m.display)}</pre>`).join(""))}
     ${det("d-src", "Sources and assumptions", `<table><tr><th>Input</th><th>Type</th><th>Value</th><th>Source</th><th>Date</th></tr>${R.inputs.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(KIND[i.kind])}${i.proxy ? " (proxy)" : ""}</td><td>${esc(i.display)}${i.name in overrides ? " *" : ""}</td>
       <td>${link(i.source_url, i.source_title.slice(0, 50)) || `<span class="mute">${esc((i.rationale || "").slice(0, 140))}</span>`}</td><td>${esc(i.retrieved_at)}</td></tr>`).join("")}</table><div class="mute" style="margin-top:6px">* edited by you</div>`)}
     ${det("d-sens", "Sensitivity", R.methods.map(m => !m.tornado.length ? "" : `<div class="cap">${esc(m.label.split(" - ")[0])}</div>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:var(--navy)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join(""))}
+    ${R.funnel ? det("d-fsens", "Funnel sensitivity", `<div class="cap">SOM</div>` + R.funnel.tornado.map(x => `<div class="bl" style="grid-template-columns:270px 1fr 70px"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / R.funnel.tornado[0].swing * 100).toFixed(0)}%;background:var(--navy)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")) : ""}
     ${det("d-flags", `Flags (${R.flags.filter(f => f.level !== "ok").length})`, R.flags.map(f => `<div class="f ${f.level}">${esc(f.msg)}</div>`).join(""))}
     ${det("d-exp", "Export", `<button class="btn o" data-x="html">Summary</button> <button class="btn o" data-x="json">JSON</button> <button class="btn o" data-x="csv">CSV</button>`)}`;
   open.forEach(id => { const d = $(id); if (d) d.open = true; });

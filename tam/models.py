@@ -52,6 +52,7 @@ class ResolvedInput:
     calc: str = ""              # how a derived value was computed
     rationale: str = ""         # why an assumption was chosen
     proxy: bool = False         # value stands in for an unavailable direct measure
+    group: str = ""             # "sam" / "som" for funnel factors, empty for method inputs
     warnings: list[str] = field(default_factory=list)
 
     @property

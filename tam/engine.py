@@ -60,6 +60,7 @@ class Result:
     gap_pct: Optional[float]
     flags: list[dict]
     fx: Optional[dict] = None
+    funnel: Optional[dict] = None
 
 
 def resolve(sector_id: str, segment: Optional[str] = None) -> Resolved:
@@ -70,6 +71,61 @@ def resolve_cfg(cfg: dict, segment: Optional[str] = None) -> Resolved:
     if segment is None and cfg.get("segments"):
         segment = next(iter(cfg["segments"]))
     return Resolved(cfg, segment, resolve_all(inputs_for_segment(cfg, segment)))
+
+
+# TAM -> SAM -> SOM. Placeholder shares the user replaces with their own coverage and win rate.
+_PH = "Placeholder, not a market fact. Replace it with your own figure: {}"
+FUNNEL = [  # name, label, stage, value, low, high, guidance
+    ("geo_reach", "Share of the TAM in places you can serve", "sam", 0.60, 0.30, 0.90,
+     "the share of demand in regions where you can sell and support today."),
+    ("segment_fit", "Share of the TAM in customer types your offer fits", "sam", 0.70, 0.40, 0.90,
+     "the share of buyers whose size, industry and needs match what you offer."),
+    ("channel_reach", "Share of those customers your channels can reach", "sam", 0.80, 0.50, 0.95,
+     "the share you can reach through your sales team, partners and distribution."),
+    ("win_rate", "Share of the SAM you can win", "som", 0.25, 0.10, 0.40,
+     "your historical win rate: deals won divided by qualified opportunities."),
+    ("capacity", "Share of won demand you can actually deliver", "som", 0.80, 0.50, 1.00,
+     "the share your team and operations can serve in the short to medium term."),
+]
+
+
+def funnel_inputs() -> dict[str, ResolvedInput]:
+    return {n: ResolvedInput(n, label, ASSUMPTION, v, unit="share", low=lo, high=hi, rationale=_PH.format(g),
+                             origin="default", group=stage) for n, label, stage, v, lo, hi, g in FUNNEL}
+
+
+def _funnel(tam_base: float, pooled: np.ndarray, inputs: dict[str, ResolvedInput]) -> dict:
+    """SAM = TAM x geo x segment x channel; SOM = SAM x win rate x capacity. Range by Monte Carlo on top of the TAM draws."""
+    rng = np.random.default_rng(SEED + 1)
+    n = len(pooled)
+
+    def draw(name):
+        ri = inputs[name]
+        lo, hi = min(ri.low, ri.value), max(ri.high, ri.value)
+        return rng.triangular(lo, ri.value, hi, n) if hi > lo else np.full(n, ri.value)
+
+    sam_f = [f[0] for f in FUNNEL if f[2] == "sam"]
+    som_f = [f[0] for f in FUNNEL if f[2] == "som"]
+    sam_s, k_sam = pooled.copy(), 1.0
+    for f in sam_f:
+        sam_s, k_sam = sam_s * draw(f), k_sam * inputs[f].value
+    som_s, k_som = sam_s.copy(), 1.0
+    for f in som_f:
+        som_s, k_som = som_s * draw(f), k_som * inputs[f].value
+    sam_base, som_base = tam_base * k_sam, tam_base * k_sam * k_som
+    def band(base, s):
+        lo, hi = np.percentile(s, [10, 90])
+        return {"base": base, "low": float(lo), "high": float(hi)}
+
+    out = {"sam": band(sam_base, sam_s), "som": band(som_base, som_s),
+           "sam_share": k_sam, "som_share": k_sam * k_som, "tornado": []}
+    for f in sam_f + som_f:   # one-at-a-time swing on the SOM
+        ri = inputs[f]
+        lo_v, hi_v = som_base * min(ri.low, ri.value) / ri.value, som_base * max(ri.high, ri.value) / ri.value
+        out["tornado"].append({"input": f, "label": ri.label, "tam_at_low": lo_v, "tam_at_high": hi_v, "swing": hi_v - lo_v,
+                               "swing_pct": (hi_v - lo_v) / som_base if som_base else None})
+    out["tornado"].sort(key=lambda t: t["swing"], reverse=True)
+    return out
 
 
 def _apply_overrides(inputs: dict[str, ResolvedInput], overrides: dict) -> dict[str, ResolvedInput]:
@@ -113,7 +169,7 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
             n_sims: int = N_SIMS, display_currency: Optional[str] = None) -> Result:
     cfg = res.sector
     base_year = int(base_year or cfg.get("default_base_year", 2025))
-    inputs = _apply_overrides(res.inputs, overrides or {})
+    inputs = _apply_overrides({**res.inputs, **funnel_inputs()}, overrides or {})
     inputs["base_year"] = ResolvedInput("base_year", "Base year", USER, float(base_year), unit="year")
     env = {k: v.value for k, v in inputs.items()}
     rng = np.random.default_rng(SEED)
@@ -152,6 +208,12 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
         flags.append({"level": level, "msg": f"Methods differ by {gap:.0%} of their mean "
                       + ("(over 25%: review the key assumptions)" if level == "warn" else "(good agreement)")})
 
+    fun = None
+    if samples and base:
+        fun = _funnel(base, np.concatenate(samples), inputs)
+        if not any(g[0] in (overrides or {}) for g in FUNNEL):
+            flags.append({"level": "warn", "msg": "SAM and SOM use placeholder shares. Set your own coverage and win rate."})
+
     # data-quality flags
     snapshot_inputs = []
     for ri in inputs.values():
@@ -188,7 +250,7 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
             uniq.append(fl)
 
     return Result(cfg, res.segment, base_year, cfg.get("currency", "USD"), inputs, methods,
-                  base, low, high, gap, uniq, fx)
+                  base, low, high, gap, uniq, fx, fun)
 
 
 FX_COUNTRY = {"INR": "IND", "GBP": "GBR", "JPY": "JPN", "CNY": "CHN", "CAD": "CAN", "AUD": "AUS", "BRL": "BRA", "EUR": "EMU",

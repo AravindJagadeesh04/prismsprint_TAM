@@ -72,6 +72,15 @@ def _compute(req: dict):
     return engine.compute(res, req.get("base_year"), overrides, display_currency=req.get("currency")), res
 
 
+def _funnel_out(r) -> dict | None:
+    f = r.funnel
+    if not f:
+        return None
+    money = lambda v: report.money(v, r.currency, r.fx)  # noqa: E731
+    return {**{s: {**f[s], "display": {k: money(f[s][k]) for k in ("base", "low", "high")}} for s in ("sam", "som")},
+            "sam_share": f["sam_share"], "som_share": f["som_share"], "tornado": f["tornado"]}
+
+
 def size(req: dict) -> dict:
     """req: {sector, segment?, base_year?, currency?, mode?, overrides?{input: value}} -> full result dict."""
     r, res = _compute(req)
@@ -91,9 +100,9 @@ def size(req: dict) -> dict:
                      "display": report.money(m.value, r.currency, r.fx), "tornado": m.tornado} for m in r.methods.values()],
         "inputs": [{**ri.to_dict(), "display": report.fmt_value(ri),
                     "adjustable": (ri.kind == ASSUMPTION or ri.has_range) and ri.unit != "year",
-                    "original": res.inputs[n].value if n in res.inputs else ri.value}
+                    "original": res.inputs[n].value if n in res.inputs else engine.funnel_inputs().get(n, ri).value}
                    for n, ri in r.inputs.items()],
-        "kinds": KIND_BADGE, "flags": flags, "narrative": nar,
+        "kinds": KIND_BADGE, "flags": flags, "narrative": nar, "funnel": _funnel_out(r),
     }
 
 
