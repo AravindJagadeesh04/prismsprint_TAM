@@ -76,7 +76,7 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 </section>
 
 <section id="res" class="hide">
-  <div class="nav"><b>TAM Sizer</b><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
+  <div class="nav"><b>TAM Sizer</b><button id="tryai">Try AI instead</button><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
   <main><h1 class="t" id="rt"></h1><div class="sub" id="rs"></div><div id="out"></div></main>
 </section>
 
@@ -275,6 +275,7 @@ function paintRes() {
 /* ------------------------------------------------------------ nav */
 document.querySelectorAll(".choice").forEach(b => b.onclick = () => openModal(b.dataset.m));
 $("edit").onclick = () => openModal("tri", 2);
+$("tryai").onclick = () => openModal("ai", 1);
 $("home").onclick = () => { $("res").classList.add("hide"); $("land").classList.remove("hide"); };
 
 (async () => {
