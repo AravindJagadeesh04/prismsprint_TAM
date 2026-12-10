@@ -62,7 +62,7 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 .opt{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.opt:hover,.opt.act{background:var(--tint)}.opt small{color:#4a5a70;white-space:nowrap}.opt.add{font-weight:700;color:var(--navy);border-top:1px solid var(--line)}
 .num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;margin-right:6px}
 .note{border-left:3px solid var(--navy);background:var(--tint);padding:8px 12px;margin-top:12px}
-.fld{border-bottom:1px solid var(--line);padding:12px 0}.fld:last-of-type{border:0}.fh{display:flex;flex-direction:column;margin-bottom:4px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.trio.one{grid-template-columns:1fr}
+.fld{border-bottom:1px solid var(--line);padding:12px 0}.fld:last-of-type{border:0}.fh{display:flex;flex-direction:column;margin-bottom:4px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.trio.one{grid-template-columns:1fr}.trio.duo{grid-template-columns:1fr 1fr}
 input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}input[type=text]:focus{outline:2px solid var(--navy);border-color:var(--navy)}
 @media(max-width:700px){.choices,.tiles,.fields{grid-template-columns:1fr}.bl{grid-template-columns:1fr}}
 </style></head>
@@ -194,12 +194,14 @@ const VIEW = {
   define() {
     const G = {top_down: "Top-down: what the industry earns", bottom_up: "Bottom-up: who buys, and what they spend"}, cur = scope.currency;
     const inp = scope.custom.inputs;
-    const val = (f, k) => { const v = (inp[f.name] || {})[k]; return v == null || v === "" ? "" : f.kind === "pct" ? +(v * 100).toPrecision(6) : v; };
+    const val = (f, k) => { const e = inp[f.name] || {}; if ((k === "low" || k === "high") && !(e.typed || {})[k]) return ""; const v = e[k]; return v == null || v === "" ? "" : f.kind === "pct" ? +(v * 100).toPrecision(6) : v; };
     const suf = f => f.kind === "pct" ? " (%)" : f.kind === "money" ? ` (${cur})` : "";
-    return `<h2>Your inputs</h2><div class="mute">Low and high are optional. Leave them empty for a range of ±20%.</div>` + ["top_down", "bottom_up"].map(m => `<div class="cap" style="margin-top:18px">${G[m]}</div>` +
+    return `<h2>Your inputs</h2><div class="mute">For each value, say how sure you are. That sets the likely range around it.</div>` + ["top_down", "bottom_up"].map(m => `<div class="cap" style="margin-top:18px">${G[m]}</div>` +
       INDS.fields.filter(f => f.method === m).map(f => `<div class="fld"><div class="fh"><b>${esc(f.label)}</b><span class="mute">${esc(f.hint)}</span></div>
-        <div class="trio ${f.kind === "year" ? "one" : ""}"><div><label>Value${suf(f)}</label><input type="number" step="any" data-f="${f.name}" data-k="value" value="${esc(val(f, "value"))}"></div>
-        ${f.kind === "year" ? "" : `<div><label>Low</label><input type="number" step="any" data-f="${f.name}" data-k="low" placeholder="auto" value="${esc(val(f, "low"))}"></div><div><label>High</label><input type="number" step="any" data-f="${f.name}" data-k="high" placeholder="auto" value="${esc(val(f, "high"))}"></div>`}</div>
+        <div class="trio ${f.kind === "year" ? "one" : "duo"}"><div><label>Value${suf(f)}</label><input type="number" step="any" data-f="${f.name}" data-k="value" value="${esc(val(f, "value"))}"></div>
+        ${f.kind === "year" ? "" : `<div><label>How sure are you?</label><select data-f="${f.name}" data-k="conf">${[["10", "Confident (±10%)"], ["20", "Fairly sure (±20%)"], ["40", "Rough guess (±40%)"]].map(([v, l]) => `<option value="${v}" ${v === String((inp[f.name] || {}).conf || "20") ? "selected" : ""}>${l}</option>`).join("")}</select></div>`}</div>
+        ${f.kind === "year" ? "" : `<button class="link" data-rng="${f.name}" style="margin:0 0 6px">Set exact range</button>
+          <div class="trio ${val(f, "low") !== "" || val(f, "high") !== "" ? "" : "hide"}" data-rngrow="${f.name}"><div><label>Low</label><input type="number" step="any" data-f="${f.name}" data-k="low" value="${esc(val(f, "low"))}"></div><div><label>High</label><input type="number" step="any" data-f="${f.name}" data-k="high" value="${esc(val(f, "high"))}"></div></div>`}
         <input type="text" data-f="${f.name}" data-k="basis" placeholder="Basis: paste a source link or write a note" value="${esc((inp[f.name] || {}).basis || "")}"></div>`).join("")).join("") + `<div class="f error" id="def-err" style="margin-top:8px"></div>`;
   },
   intro(s) {
@@ -299,7 +301,7 @@ const WIRE = {
     };
     if (!scope.grp) $("f-grp").focus();
   },
-  define() {},
+  define() { $("db").querySelectorAll("[data-rng]").forEach(b => b.onclick = () => $("db").querySelector(`[data-rngrow="${b.dataset.rng}"]`).classList.toggle("hide")); },
   input(s) {
     const i = R.inputs.find(x => x.name === s.n), sl = $("sl");
     if (sl) {
@@ -385,7 +387,10 @@ function collectDefine() {
     const num = k => { const v = g(k); return v === "" ? null : (f.kind === "pct" ? +v / 100 : +v); };
     if (g("value") === "") return `Missing: ${f.label}`;
     if (f.unit === "share" && (num("value") < 0 || num("value") > 1)) return `${f.label} must be between 0 and 100`;
-    out[f.name] = {value: num("value"), low: num("low"), high: num("high"), basis: g("basis")};
+    const v = num("value"), c = +(g("conf") || 20) / 100;
+    let lo = num("low"), hi = num("high");
+    if (f.kind !== "year") { if (lo == null) lo = v * (1 - c); if (hi == null) hi = v * (1 + c); if (f.unit === "share") hi = Math.min(hi, 1); }
+    out[f.name] = {value: v, low: lo, high: hi, basis: g("basis"), conf: g("conf"), typed: {low: num("low") != null, high: num("high") != null}};
   }
   scope.custom.inputs = out; return "";
 }
