@@ -27,6 +27,21 @@ button{font:inherit;cursor:pointer}.hide{display:none!important}.mute{color:#4a5
 .gb{max-width:820px;margin:0 auto;padding:28px 24px 80px}.gb h1{font-size:26px;color:var(--navy);margin:0 0 4px}.gb .lead{color:#4a5a70;margin-bottom:18px}
 .gb details{margin-top:10px}.gb summary{display:flex;gap:10px;align-items:center}.gb summary i{font-style:normal;background:var(--navy);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;flex:none}
 .gb ul{margin:6px 0;padding-left:20px}.gb li{margin:4px 0}.gb dt{font-weight:700;color:var(--navy);margin-top:8px}.gb dd{margin:0 0 4px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:22px 0 8px}
+.flow div{position:relative;background:var(--navy);color:#fff;border-radius:12px;padding:14px 14px 16px;animation:rise .5s both}.flow div:nth-child(2){animation-delay:.08s}.flow div:nth-child(3){animation-delay:.16s}.flow div:nth-child(4){animation-delay:.24s}.flow div:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-9px;top:50%;transform:translateY(-50%);color:var(--navy);font-weight:800;background:#fff;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:12px;z-index:1}
+.flow b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#9fb4cf}.flow span{display:block;font-size:17px;font-weight:700;margin:2px 0}.flow small{color:#c9d6e6;font-size:12.5px;line-height:1.35;display:block}
+.gb h2{font-size:20px;color:var(--navy);margin:38px 0 4px}.gb .eb{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a5a70}
+.gf{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gf button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px;color:var(--navy);font-weight:600}.gf button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ic{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:14px 16px;background:#fff;transition:transform .2s,box-shadow .2s}.ic:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(10,37,64,.12)}
+.ic h4{margin:0 0 2px;font-size:15px;color:var(--navy)}.ic .meta{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.ic .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70;margin-top:8px}.ic p{margin:2px 0;font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips a{font-size:12px;border:1px solid var(--navy);border-radius:99px;padding:2px 10px;text-decoration:none;color:var(--navy);font-weight:600}.chips a:hover{background:var(--navy);color:#fff}
+.tip{background:var(--tint);border-left:3px solid var(--navy);padding:6px 10px;margin-top:8px;font-size:13px;border-radius:0 6px 6px 0}
+.reg{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:10px}.reg b{color:var(--navy)}
+@media(max-width:800px){.flow,.ig,.reg{grid-template-columns:1fr}.flow div::after{display:none}}
 /* ---------- results ---------- */
 .nav{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 28px}.nav b{flex:1;font-size:16px;letter-spacing:.02em}
 .nav button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:6px 14px}.nav button:hover{background:#fff;color:var(--navy)}
@@ -470,7 +485,6 @@ function paintRes() {
 
 /* ------------------------------------------------------------ guide */
 const GUIDE = [
-  ["What this tool does", `<p>It sizes the yearly market (TAM) for a service industry in a place, in two independent ways. Every number shows where it came from, and you can change any assumption and watch the answer move.</p>`],
   ["Choose a path", `<ul><li><b>Triangulate:</b> size the market top-down and bottom-up, then compare.</li><li><b>AI research:</b> AI looks up sources for the inputs you are unsure about. The screens are ready; the research engine is the next build.</li></ul>`],
   ["Step 1: Scope", `<ul><li><b>Industry:</b> 96 industries, A to Z. Click to see the list or type to search. Everyday words work, for example "aviation" or "hotel".</li>
     <li><b>Subset:</b> the specific lines inside that industry. "Whole industry" covers all of them.</li>
@@ -478,7 +492,7 @@ const GUIDE = [
     <li><b>Not listed: add manually</b> is at the end of both lists.</li>
     <li>Industries tagged <b>sourced data</b> use public datasets. For all others you enter the inputs yourself. Adding a new geography or segment to a sourced industry also switches to your own inputs, because the data only covers the United States.</li>
     <li><b>Describe it in words</b> lets AI read a plain question and fill this step in.</li></ul>`],
-  ["Step 2: Your inputs (own-data industries)", `<ul><li>Seven numbers: industry revenue, its year and growth, your customers' share of it, the number of customers, the share that buy externally, and spend per customer.</li>
+  ["Step 2: Your inputs", `<ul><li>Seven numbers for industries without a data pack. They are all described in the <a href="#il" id="to-il">Input library</a> below.</li>
     <li>For each one, say <b>how sure you are</b>: Confident (±10%), Fairly sure (±20%) or Rough guess (±40%). That sets the likely range. <b>Set exact range</b> lets you type a low and a high instead.</li>
     <li>Add a <b>basis</b>: paste a source link or write a note. It appears in the Sources table.</li></ul>`],
   ["Step 3: The story, one input at a time", `<p>Each method opens with a short explanation and its formula. Then every input gets its own screen showing its value, why it was chosen, and its evidence. Type the value or drag the slider, and the running totals at the bottom update.</p>
@@ -487,32 +501,101 @@ const GUIDE = [
     <dt>Assumption</dt><dd>A judgement with a range. The reason is shown, and "Ask AI to back this up" adds an AI explanation, clearly labelled as not a source.</dd>
     <dt>Proxy</dt><dd>A stand-in used when the exact figure is not published.</dd></dl>`],
   ["How the numbers are built", `<ul><li><b>Top-down:</b> what the industry earns, grown to the base year, times your customers' share.</li>
-    <li><b>Bottom-up:</b> number of customers times the share that buy externally times their spend.</li>
+    <li><b>Bottom-up:</b> number of customers × share that buy externally × their spend.</li>
     <li><b>Base TAM</b> is the average of the two methods. If they differ by more than 25% the tool flags it, because two independent routes that agree make the number more trustworthy.</li>
     <li><b>Low and High (P10 and P90)</b> come from 20,000 simulated runs in which every uncertain input is picked at random within its range. 80% of runs fall between them. The seed is fixed, so the result is repeatable.</li>
+    <li><b>SAM</b> = TAM × places you can serve × customer types your offer fits × customers your channels can reach. <b>SOM</b> = SAM × win rate × delivery capacity. These shares are yours, so they start as marked placeholders.</li>
     <li>All arithmetic is plain code. AI never calculates anything.</li></ul>`],
-  ["SAM and SOM", `<ul><li><b>SAM</b> (serviceable): TAM × places you can serve × customer types your offer fits × customers your channels can reach.</li>
-    <li><b>SOM</b> (obtainable): SAM × your win rate × the share you can actually deliver.</li>
-    <li>These shares depend on your company, so they start as clearly marked placeholders. A flag stays on until you set your own.</li></ul>`],
-  ["Reading the estimate page", `<ul><li><b>Tiles:</b> base TAM, low, high, and the gap between the two methods.</li><li><b>Method bars:</b> each method's value and range.</li>
-    <li><b>Market funnel:</b> TAM, SAM and SOM with ranges and shares.</li>
+  ["Reading the estimate page", `<ul><li><b>Tiles:</b> base TAM, low, high, and the gap between the two methods. <b>Method bars</b> and the <b>Market funnel</b> show each value with its range.</li>
     <li><b>Calculation:</b> each formula, then the same formula with your numbers filled in.</li>
     <li><b>Sources and assumptions:</b> every input with its type, value, source link and date.</li>
     <li><b>Sensitivity:</b> which input moves the answer most, so you know what to firm up first.</li>
     <li><b>Flags:</b> missing data, proxies, use of the saved snapshot, and anything unusual.</li>
     <li><b>Export:</b> a one-page summary (print it to PDF), a JSON audit trail and a CSV of the inputs.</li>
     <li><b>Edit assumptions</b> reopens the story. <b>Try AI instead</b> switches path.</li></ul>`],
-  ["Where the data comes from", `<ul><li>Public sources only: FRED and the U.S. Census Bureau for industry revenue, the EIA for building floorspace, and the World Bank for exchange rates and country lists. The industry list is the Census 2022 NAICS classification.</li>
-    <li>The tool tries live data first, then a saved copy, then the bundled snapshot. It never invents a figure; if nothing is available the input is flagged as missing.</li>
-    <li>Currencies other than USD are converted at the World Bank's official annual rate.</li></ul>`],
   ["Testing shortcuts", `<ul><li><b>Fill sample</b> (top right of the first step) picks an industry, geography, segment, year and currency for you.</li>
     <li><b>Fill sample values</b> (inputs step) fills all seven numbers with a coherent example.</li>
     <li>To try the sourced path instead, search "janitor" and choose Janitorial Services.</li></ul>`],
-  ["Words used", `<dl><dt>TAM / SAM / SOM</dt><dd>Total, serviceable and obtainable market, from widest to narrowest.</dd><dt>P10 / P90</dt><dd>The 10th and 90th percentiles of the simulated results. They are the low and high.</dd>
-    <dt>NAICS</dt><dd>The standard North American industry classification used for the industry lists.</dd><dt>Snapshot</dt><dd>A saved copy of source data with its original link and date, used when live data is unavailable.</dd></dl>`],
 ];
-$("gbody").innerHTML = `<h1>How it works</h1><div class="lead">Everything in this tool, in the order you meet it.</div>` +
-  GUIDE.map(([h, b], n) => `<details ${n === 0 ? "open" : ""}><summary><i>${n + 1}</i>${esc(h)}</summary>${b}</details>`).join("");
+const SITES = {
+  census: ["US Census Bureau", "https://www.census.gov"], sas: ["Census Service Annual Survey", "https://www.census.gov/programs-surveys/sas.html"],
+  ec: ["Economic Census", "https://www.census.gov/programs-surveys/economic-census.html"], qss: ["Census Quarterly Services Survey", "https://www.census.gov/services/qss/"],
+  cbp: ["County Business Patterns", "https://www.census.gov/programs-surveys/cbp.html"], susb: ["Statistics of US Businesses", "https://www.census.gov/programs-surveys/susb.html"],
+  nes: ["Nonemployer Statistics", "https://www.census.gov/programs-surveys/nonemployer-statistics.html"], abs: ["Annual Business Survey", "https://www.census.gov/programs-surveys/abs.html"],
+  fred: ["FRED", "https://fred.stlouisfed.org"], bea: ["BEA GDP by industry", "https://www.bea.gov/data/gdp/gdp-industry"], io: ["BEA input-output", "https://www.bea.gov/industry/input-output-accounts-data"],
+  bls: ["BLS", "https://www.bls.gov"], cpi: ["BLS CPI", "https://www.bls.gov/cpi/"], eia: ["EIA CBECS", "https://www.eia.gov/consumption/commercial/"],
+  wb: ["World Bank Data", "https://data.worldbank.org"], es: ["World Bank Enterprise Surveys", "https://www.enterprisesurveys.org"], imf: ["IMF Data", "https://data.imf.org"],
+  oecd: ["OECD Data Explorer", "https://data-explorer.oecd.org"], eu: ["Eurostat", "https://ec.europa.eu/eurostat/data/database"], ted: ["EU tenders (TED)", "https://ted.europa.eu"],
+  ons: ["UK ONS", "https://www.ons.gov.uk"], mospi: ["India MoSPI", "https://mospi.gov.in"], statcan: ["Statistics Canada", "https://www.statcan.gc.ca"],
+  abss: ["Australian Bureau of Statistics", "https://www.abs.gov.au"], estat: ["Japan e-Stat", "https://www.e-stat.go.jp"], edgar: ["SEC EDGAR filings", "https://www.sec.gov/edgar"],
+  usa: ["USAspending", "https://www.usaspending.gov"], sam: ["SAM.gov contracts", "https://sam.gov"], naics: ["NAICS", "https://www.census.gov/naics/"],
+};
+const S = (...k) => k.map(x => SITES[x]);
+const INPUTS = [
+  {g: "td", n: "Industry revenue", u: "currency per year", t: "You enter it (sourced for industries with a data pack)", what: "Total yearly revenue of every firm in the industry, in the place you chose. It is the starting point of the top-down method.",
+    how: "Look for the official industry survey or census for your country and find the line for your industry code. Check whether it covers only employer firms or everyone, and whether it is revenue or value added (only revenue fits).", s: S("sas", "ec", "eu", "ons", "statcan", "abss", "estat", "wb"),
+    tip: "Write the table name and date in the basis box. The most recent year is often one to three years old; that is what the next input is for."},
+  {g: "td", n: "Year of that revenue figure", u: "year", t: "You enter it", what: "The year the revenue figure refers to. The tool grows the figure from this year up to your base year.",
+    how: "It is printed in the release or table title. Use the year the figure describes, not the year it was published.", s: S("fred", "census", "eu"), tip: "No range is needed. A year is exact."},
+  {g: "td", n: "Industry growth per year", u: "% per year", t: "You enter it (derived from data for industries with a data pack)", what: "How fast the industry's revenue grows each year, before inflation is removed. It rolls the older revenue forward to your base year.",
+    how: "Take the same series for four or five years and compute the compound annual growth rate: (latest ÷ earliest)^(1 ÷ years) − 1. Or use real growth for the industry from national accounts and add inflation.", s: S("fred", "bea", "eu", "oecd", "imf", "cpi"),
+    tip: "Use one consistent series. Mixing sources with different definitions gives false growth."},
+  {g: "td", n: "Share of revenue from your target customers", u: "%", t: "You enter it (a proxy for industries with a data pack)", what: "The portion of industry revenue that comes from the customer segment you chose, for example businesses rather than households.",
+    how: "Look for revenue split by customer type, such as the Quarterly Services Survey for some sectors, or input-output tables that show who buys from each industry. Trade associations and expert interviews can fill gaps.", s: S("qss", "io", "oecd", "eu"),
+    tip: "If you use a broader sector's split as a stand-in, say so in the basis and choose Rough guess."},
+  {g: "bu", n: "Number of target customers", u: "customers", t: "You enter it", what: "How many buyers exist in your segment: businesses, sites, buildings or households.",
+    how: "Count firms or establishments by industry and size from business registers, then keep the ones that match your segment. For households or buildings, use housing or building stock data.", s: S("cbp", "susb", "eu", "statcan", "abss"),
+    tip: "Count the same kind of unit you use for spend per customer: sites with sites, firms with firms."},
+  {g: "bu", n: "Share that buy this service externally", u: "%", t: "You enter it", what: "Of those customers, the share that pay an outside provider instead of doing the work in-house.",
+    how: "There is rarely a standard public series for this. Search the statistics offices below and your industry's trade association. If nothing exists, interview a handful of buyers and use a wide range.", s: S("census", "eu", "oecd"),
+    tip: "This is usually the least documented number, so it is a good one to send to AI research."},
+  {g: "bu", n: "Annual spend per customer", u: "currency per customer per year", t: "You enter it", what: "What a typical buying customer pays each year for this service.",
+    how: "Use public price lists, government contract awards, and company filings (revenue divided by customers served). Update old prices for inflation.", s: S("usa", "sam", "ted", "edgar", "cpi"),
+    tip: "Averages hide big spread. Use the typical customer in your segment, not the largest."},
+  {g: "fn", n: "Places you can serve", u: "% of the TAM", t: "Your own figure", what: "The share of market demand that sits in regions where you can actually sell and support customers today.",
+    how: "Map your coverage against where demand is. Regional counts of customers or revenue show how demand splits by state, province or country.", s: S("cbp", "eu", "statcan", "abss"), tip: "Start from your real coverage, not from where you hope to be."},
+  {g: "fn", n: "Customer types your offer fits", u: "% of the TAM", t: "Your own figure", what: "The share of buyers whose size, industry and needs match what you offer, which is your ideal customer profile.",
+    how: "Write your ideal customer profile, then count how many buyers match it using size and industry counts. Your own customer list shows the pattern.", s: S("cbp", "susb", "eu"), tip: "Include only types you can win, not every type you could in theory."},
+  {g: "fn", n: "Customers your channels can reach", u: "% of customers", t: "Your own figure", what: "The share of those customers you can reach through your sales team, partners and distribution.",
+    how: "Use your partner list, sales coverage and past lead data. This is internal, so there is no public source.", s: [], tip: "Be honest about capacity: a partner you have not signed does not count yet."},
+  {g: "fn", n: "Win rate", u: "% of the SAM", t: "Your own figure", what: "Of the opportunities you pursue, the share you win. It turns the serviceable market into the part you can obtain.",
+    how: "Deals won divided by qualified opportunities, from your CRM over the last year or two. New companies can use a benchmark from a sales-operations contact, with a wide range.", s: [], tip: "Use qualified opportunities in the denominator, not every lead."},
+  {g: "fn", n: "Delivery capacity", u: "% of won demand", t: "Your own figure", what: "The share of won demand your team and operations can actually serve in the short to medium term.",
+    how: "Compare the work you could win with your staff, equipment and utilisation. Your operations plan is the source.", s: [], tip: "If capacity is the limit, this is the number to raise first."},
+  {g: "jn", n: "Janitorial services revenue", u: "USD per year", t: "Sourced", what: "Revenue of employer firms in US janitorial services (NAICS 561720), read live from the Census Service Annual Survey through FRED.", how: "Series REVEF56172TAXABL on FRED, which republishes the Census Service Annual Survey.", s: S("fred", "sas"), tip: "Used by the sourced-data industry only."},
+  {g: "jn", n: "Customer-type share (sector 56)", u: "%", t: "Derived, proxy", what: "Share of revenue from businesses, computed from the Quarterly Services Survey. It is published for the whole administrative-services sector, so it stands in for janitorial.", how: "Sum of business revenue divided by total revenue over the last four quarters.", s: S("qss", "fred"), tip: "Flagged as a proxy on screen."},
+  {g: "jn", n: "Commercial floorspace", u: "square feet", t: "Sourced", what: "Total cleanable commercial building floorspace from the EIA's Commercial Buildings Energy Consumption Survey (2018), rolled forward at its 2012 to 2018 growth.", how: "Read from the CBECS table and stored with the exact row as evidence.", s: S("eia"), tip: "Replace with CBECS 2024 once published."},
+  {g: "jn", n: "Outsourced share and spend per sq ft", u: "% and USD per sq ft", t: "Assumptions", what: "How much floorspace is cleaned by contractors, and what contractors charge per square foot. No public census exists for either, so both carry wide ranges.", how: "Calibrate against published contract rates, government cleaning contracts and trade-association surveys.", s: S("sam", "usa", "bls"), tip: "These two dominate the uncertainty of the bottom-up method."},
+  {g: "jn", n: "Uplift for non-employer cleaners", u: "multiplier", t: "Assumption", what: "A small allowance for self-employed cleaners, who are not covered by the employer-firm survey.", how: "Use the Census Nonemployer Statistics for the same industry code.", s: S("nes"), tip: "A good candidate to replace with a sourced figure."},
+];
+const REGIONS = [["United States", S("census", "bea", "bls", "fred", "eia", "edgar", "usa")], ["Europe", S("eu", "oecd", "ted")], ["United Kingdom", S("ons")], ["India", S("mospi")],
+  ["Canada", S("statcan")], ["Australia", S("abss")], ["Japan", S("estat")], ["Global", S("wb", "imf", "oecd", "es")]];
+const GROUPS = {all: "All inputs", td: "Top-down", bu: "Bottom-up", fn: "SAM and SOM", jn: "Janitorial example"};
+const chips = s => s.length ? `<div class="chips">${s.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join("")}</div>` : `<p class="mute">Internal data: your CRM, sales plan or operations plan.</p>`;
+function paintGuide(f = "all") {
+  const cards = INPUTS.filter(x => f === "all" || x.g === f).map(x => `<div class="ic"><h4>${esc(x.n)}</h4><div class="meta"><span class="tag">${esc(x.t)}</span><span class="tag">${esc(x.u)}</span></div>
+    <div class="k">What it is</div><p>${esc(x.what)}</p><div class="k">How to source it</div><p>${esc(x.how)}</p><div class="k">Likely websites</div>${chips(x.s)}<div class="tip">${esc(x.tip)}</div></div>`).join("");
+  $("gbody").innerHTML = `<span class="eb">Guide</span><h1>How it works</h1><div class="lead">Everything in this tool, in the order you meet it.</div>
+    <div class="flow"><div><b>Step 1</b><span>Scope</span><small>Pick industry, subset, place, segment, year, currency</small></div><div><b>Step 2</b><span>Inputs</span><small>Enter or confirm each number and how sure you are</small></div>
+    <div><b>Step 3</b><span>Story</span><small>Walk through each input with its evidence</small></div><div><b>Step 4</b><span>Funnel</span><small>Narrow TAM to SAM and SOM</small></div><div><b>Step 5</b><span>Estimate</span><small>Ranges, sources, sensitivity, export</small></div></div>
+    ${GUIDE.map(([h, b], n) => `<details ${n === 0 ? "open" : ""}><summary><i>${n + 1}</i>${esc(h)}</summary>${b}</details>`).join("")}
+    <h2 id="il">Input library</h2><div class="lead">Every input the tool uses: what it is, how to source it, and where to look.</div>
+    <div class="gf">${Object.entries(GROUPS).map(([k, v]) => `<button data-f="${k}" class="${k === f ? "on" : ""}">${v}</button>`).join("")}</div><div class="ig">${cards}</div>
+    <h2>Where to look, by region</h2><div class="lead">Official statistics first. Always note the table, the date and the link.</div>
+    ${REGIONS.map(([n, s]) => `<div class="reg"><b>${esc(n)}</b>${chips(s)}</div>`).join("")}
+    <h2>Sourcing tips</h2><ul><li>Prefer official statistics and company filings. Write the table name, date and link in the basis box.</li>
+      <li>Check the definition: employer firms or all firms, revenue or value added, nominal or real.</li>
+      <li>When two good sources disagree, keep both: use one as the low and the other as the high.</li>
+      <li>Match units: a customer count of sites needs a spend per site, not per company.</li>
+      <li>Paywalled reports are out of scope for this build, and paywalls are never bypassed. Public sources only.</li>
+      <li>Update old prices and revenues for inflation before using them.</li></ul>
+    <h2>Words used</h2><dl><dt>TAM / SAM / SOM</dt><dd>Total, serviceable and obtainable market, from widest to narrowest.</dd><dt>P10 / P90</dt><dd>The 10th and 90th percentiles of the simulated results. They are the low and high.</dd>
+    <dt>NAICS</dt><dd>The standard North American industry classification used for the industry lists (<a href="https://www.census.gov/naics/" target="_blank" rel="noopener">census.gov/naics</a>).</dd>
+    <dt>Snapshot</dt><dd>A saved copy of source data with its original link and date, used when live data is unavailable.</dd></dl>`;
+  $("gbody").querySelectorAll(".gf button").forEach(b => b.onclick = () => { const y = $("guide").scrollTop; paintGuide(b.dataset.f); $("guide").scrollTop = y; });
+  const to = $("to-il"); if (to) to.onclick = e => { e.preventDefault(); $("il").scrollIntoView({behavior: "smooth"}); };
+}
+paintGuide();
 const showGuide = on => $("guide").classList.toggle("hide", !on);
 $("guide-b").onclick = () => showGuide(true); $("guide-n").onclick = () => showGuide(true); $("guide-x").onclick = () => showGuide(false);
 
