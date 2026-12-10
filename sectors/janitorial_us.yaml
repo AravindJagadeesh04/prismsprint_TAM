@@ -1,0 +1,143 @@
+# Sector config: everything sector-specific lives here, so adding a sector = adding a YAML file.
+id: janitorial_us
+name: Outsourced janitorial / commercial cleaning services
+naics: "561720"
+naics_label: Janitorial Services
+geography: { code: US, name: United States, worldbank: USA }
+currency: USD
+default_base_year: 2025
+keywords: [janitorial, cleaning, commercial cleaning, office cleaning, custodial, facility cleaning, housekeeping]
+description: >
+  Annual spend by customers in the selected segment on janitorial and commercial cleaning services
+  bought from third-party providers (NAICS 561720). In-house cleaning staff are excluded.
+
+segments:
+  business:
+    label: Private businesses (non-government buildings)
+    overrides:
+      customer_share:
+        label: Share of industry revenue from business customers (sector 56 proxy)
+        kind: derived
+        proxy: true
+        source: { connector: fred, series: BUS56TAXABL144QNSA }
+        transform: { ratio: { connector: fred, series: REV56TAXABL144QNSA }, last_n: 4 }
+        unit: share
+        uncertainty_abs: 0.05
+        rationale: >
+          The QSS reports revenue by customer type only for NAICS sector 56 overall, not for 561720,
+          so the sector-level business share is used as a proxy for janitorial services.
+      floorspace:
+        label: Commercial floorspace, non-government-owned buildings (2018)
+        kind: sourced
+        source: { connector: static, id: eia_cbecs_2018_floorspace_nongov }
+        transform: value
+        scale: 1.0e6
+        unit: sq ft
+  business_and_government:
+    label: Businesses + government (all commercial buildings)
+    overrides:
+      customer_share:
+        label: Share of industry revenue from business + government customers (sector 56 proxy)
+        kind: derived
+        proxy: true
+        source: { connector: fred, series: BUS56TAXABL144QNSA }
+        transform:
+          ratio: { connector: fred, series: REV56TAXABL144QNSA }
+          add: { connector: fred, series: GOV56TAXABL144QNSA }
+          last_n: 4
+        unit: share
+        uncertainty_abs: 0.05
+        rationale: Sector-56 proxy, the same as for the business segment, with government customers added.
+      floorspace:
+        label: Commercial floorspace, all buildings (2018)
+        kind: sourced
+        source: { connector: static, id: eia_cbecs_2018_floorspace_total }
+        transform: value
+        scale: 1.0e6
+        unit: sq ft
+
+inputs:
+  # ---------- top-down (supply side) ----------
+  industry_revenue:
+    label: Janitorial services revenue, employer firms (latest SAS year)
+    kind: sourced
+    source: { connector: fred, series: REVEF56172TAXABL }
+    transform: latest
+    scale: 1.0e6
+    unit: USD
+  industry_revenue_year:
+    label: Year of latest SAS revenue
+    kind: sourced
+    source: { connector: fred, series: REVEF56172TAXABL }
+    transform: latest_year
+    unit: year
+  industry_cagr:
+    label: Industry revenue growth (4-year CAGR, SAS)
+    kind: derived
+    source: { connector: fred, series: REVEF56172TAXABL }
+    transform: { cagr: 4 }
+    unit: "%/yr"
+    uncertainty_abs: 0.02
+    rationale: Uses the industry's own recent nominal growth to roll the latest SAS year forward to the base year.
+  nonemployer_uplift:
+    label: Uplift for non-employer (sole-proprietor) cleaners
+    kind: assumption
+    value: 1.03
+    low: 1.00
+    high: 1.06
+    unit: multiplier
+    rationale: >
+      The SAS covers employer firms only. Self-employed cleaners also sell to businesses, but are mostly
+      small and residential-focused, so only a modest uplift is assumed. Replace this with Census Nonemployer
+      Statistics for NAICS 561720 if available.
+
+  # ---------- bottom-up (demand side) ----------
+  floorspace_year:
+    label: Year of floorspace survey (CBECS)
+    kind: sourced
+    source: { connector: static, id: eia_cbecs_2018_floorspace_total }
+    transform: year
+    unit: year
+  floorspace_growth:
+    label: Annual growth in commercial floorspace (CBECS 2012 to 2018)
+    kind: derived
+    source: { connector: static, id: eia_cbecs_floorspace_growth_2012_2018 }
+    transform: { annualize: 6 }
+    unit: "%/yr"
+    uncertainty_abs: 0.008
+    rationale: Assumes the 2012 to 2018 trend continued after 2018. CBECS 2024 will replace this when published.
+  outsourced_share:
+    label: Share of floorspace cleaned by outsourced providers
+    kind: assumption
+    value: 0.60
+    low: 0.45
+    high: 0.75
+    unit: share
+    rationale: >
+      Many offices, retail and healthcare sites use contract cleaners, while warehouses, small owner-run
+      premises and schools often clean in-house. There is no public census of this, so a wide range is used.
+  spend_per_sqft:
+    label: Annual outsourced cleaning spend per sq ft
+    kind: assumption
+    value: 1.40
+    low: 0.90
+    high: 2.00
+    unit: USD/sq ft/yr
+    rationale: >
+      A blended figure across building types: offices and healthcare cost more per square foot,
+      while warehouses and light industrial space cost much less. Calibrate against published contract rates if found.
+
+methods:
+  top_down:
+    label: Top-down (supply side) - industry revenue x segment share
+    formula: "industry_revenue * (1 + industry_cagr) ** (base_year - industry_revenue_year) * customer_share * nonemployer_uplift"
+    explain: >
+      Start with what janitorial firms reported earning (Census Service Annual Survey), roll it forward to the
+      base year at the industry's own growth rate, keep the share earned from the selected customer segment,
+      and add a small allowance for self-employed cleaners.
+  bottom_up:
+    label: Bottom-up (demand side) - floorspace x outsourcing x price
+    formula: "floorspace * (1 + floorspace_growth) ** (base_year - floorspace_year) * outsourced_share * spend_per_sqft"
+    explain: >
+      Start with the cleanable commercial floorspace in the segment (EIA CBECS), grow it to the base year,
+      keep the share cleaned by contractors, and multiply by the typical annual spend per square foot.

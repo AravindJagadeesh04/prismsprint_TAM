@@ -1,0 +1,81 @@
+{
+  "_about": "Offline snapshot of public source data. Every entry was read from the URL shown on the retrieved_at date. Used when live APIs are unreachable (offline mode, demo Wi-Fi, CI). Refresh with: python -m tam.cli refresh-snapshot",
+  "fred:REVEF56172TAXABL": {
+    "title": "Total Revenue for Janitorial Services, Establishments Subject to Federal Income Tax, Employer Firms",
+    "publisher": "U.S. Census Bureau, Service Annual Survey (via FRED)",
+    "units": "Millions of Dollars",
+    "source_url": "https://fred.stlouisfed.org/series/REVEF56172TAXABL",
+    "retrieved_at": "2026-09-16",
+    "observations": [["2018-01-01", 55336], ["2019-01-01", 59049], ["2020-01-01", 60911], ["2021-01-01", 65197], ["2022-01-01", 72795]]
+  },
+  "fred:BUS56TAXABL144QNSA": {
+    "title": "Revenue from Businesses for 56: Administrative and Support and Waste Management and Remediation Services, Establishments Subject to Federal Income Tax",
+    "publisher": "U.S. Census Bureau, Quarterly Services Survey (via FRED)",
+    "units": "Millions of Dollars, NSA",
+    "source_url": "https://fred.stlouisfed.org/series/BUS56TAXABL144QNSA",
+    "retrieved_at": "2026-12-10",
+    "observations": [["2025-01-01", 267940], ["2025-04-01", 274234], ["2025-07-01", 278691], ["2025-10-01", 278226], ["2026-01-01", 275896], ["2026-04-01", 283534]]
+  },
+  "fred:GOV56TAXABL144QNSA": {
+    "title": "Revenue from Government for 56: Administrative and Support and Waste Management and Remediation Services, Establishments Subject to Federal Income Tax",
+    "publisher": "U.S. Census Bureau, Quarterly Services Survey (via FRED)",
+    "units": "Millions of Dollars, NSA",
+    "source_url": "https://fred.stlouisfed.org/series/GOV56TAXABL144QNSA",
+    "retrieved_at": "2026-12-10",
+    "observations": [["2024-10-01", 30323], ["2025-01-01", 29369], ["2025-04-01", 30815], ["2025-07-01", null], ["2025-10-01", 30462], ["2026-01-01", 29415]]
+  },
+  "fred:REV56TAXABL144QNSA": {
+    "title": "Total Revenue for 56: Administrative and Support and Waste Management and Remediation Services, Establishments Subject to Federal Income Tax",
+    "publisher": "U.S. Census Bureau, Quarterly Services Survey (via FRED)",
+    "units": "Millions of Dollars, NSA",
+    "source_url": "https://fred.stlouisfed.org/series/REV56TAXABL144QNSA",
+    "retrieved_at": "2026-12-10",
+    "observations": [["2025-04-01", 376414], ["2025-07-01", 384643], ["2025-10-01", 375975], ["2026-01-01", 369061], ["2026-04-01", 388735], ["2026-07-01", 400524]]
+  },
+  "worldbank:USA:NY.GDP.MKTP.CD": {
+    "title": "GDP (current US$) - United States",
+    "publisher": "World Bank WDI",
+    "units": "USD",
+    "source_url": "https://api.worldbank.org/v2/country/USA/indicator/NY.GDP.MKTP.CD?format=json",
+    "retrieved_at": "2026-11-27",
+    "observations": [["2022", 26054614000000]]
+  },
+  "worldbank:IND:PA.NUS.FCRF": {
+    "title": "Official exchange rate (LCU per US$, period average) - India",
+    "publisher": "World Bank WDI",
+    "units": "INR per USD",
+    "source_url": "https://api.worldbank.org/v2/country/IND/indicator/PA.NUS.FCRF?format=json",
+    "retrieved_at": "2026-09-25",
+    "observations": [["2023", 82.5992764460784], ["2024", 83.669281580941], ["2025", 87.1584483507393]]
+  },
+  "static:eia_cbecs_2018_floorspace_total": {
+    "title": "CBECS 2018 Table B2 - total commercial floorspace, all buildings (million sq ft)",
+    "publisher": "U.S. Energy Information Administration, CBECS 2018",
+    "units": "million square feet",
+    "source_url": "https://www.eia.gov/consumption/commercial/data/2018/bc/html/b2.php",
+    "retrieved_at": "2026-12-10",
+    "value": 96423,
+    "year": 2018,
+    "snippet": "| All buildings | 5,918 | 96,423 | 85,796 | 5.4 | 1,167 | 50 | 36 |"
+  },
+  "static:eia_cbecs_2018_floorspace_nongov": {
+    "title": "CBECS 2018 Table B18 - floorspace of nongovernment-owned buildings (million sq ft)",
+    "publisher": "U.S. Energy Information Administration, CBECS 2018",
+    "units": "million square feet",
+    "source_url": "https://www.eia.gov/consumption/commercial/data/2018/bc/html/b18.php",
+    "retrieved_at": "2026-12-10",
+    "value": 74728,
+    "year": 2018,
+    "snippet": "| All buildings | 96,423 | 74,728 | 45,355 | 28,382 | 990 | 21,695 | 1,946 | 6,888 | 12,861 |"
+  },
+  "static:eia_cbecs_floorspace_growth_2012_2018": {
+    "title": "CBECS: growth in commercial floorspace 2012 to 2018",
+    "publisher": "U.S. Energy Information Administration, Today in Energy",
+    "units": "fraction over 6 years",
+    "source_url": "https://www.eia.gov/todayinenergy/detail.php?id=46118",
+    "retrieved_at": "2026-12-10",
+    "value": 0.11,
+    "year": 2018,
+    "snippet": "commercial square footage increased by 11% since the CBECS was last conducted in 2012"
+  }
+}

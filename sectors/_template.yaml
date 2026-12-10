@@ -1,0 +1,53 @@
+# Copy to sectors/<your_id>.yaml (files starting with "_" are ignored). Then run: python -m tam.cli validate
+id: my_sector_us
+name: Outsourced <service> services
+naics: "000000"                 # find the code at https://www.census.gov/naics/
+geography: { code: US, name: United States, worldbank: USA }
+currency: USD
+default_base_year: 2025
+keywords: [words, users, might, type]
+description: What exactly is counted in this TAM, and what is excluded.
+
+segments:                       # optional; overrides replace inputs of the same name
+  default:
+    label: All customers
+    overrides: {}
+
+inputs:
+  industry_revenue:             # 🟢 sourced: needs a source + transform
+    label: Industry revenue (SAS)
+    kind: sourced
+    source: { connector: fred, series: REVEF<NAICS>TAXABL }   # search fred.stlouisfed.org for "Total Revenue for <industry>"
+    transform: latest            # latest | latest_year | value | year | {cagr: N} | {annualize: N} | {ratio: {...}, last_n: 4}
+    scale: 1.0e6
+    unit: USD
+  # Other connectors:
+  #   { connector: worldbank, country: IND, indicator: SP.POP.TOTL }
+  #   { connector: census, year: 2022, naics: "561720", var: ESTAB }   # needs a free CENSUS_API_KEY
+  #   { connector: static, id: <key in data/snapshot.json> }           # figures from published tables
+  buyers:
+    label: Number of potential buyers
+    kind: assumption             # 🔴 assumption: value, low, high and rationale are required
+    value: 100000
+    low: 80000
+    high: 120000
+    unit: count
+    rationale: Why this number, and what evidence would replace it.
+  spend_per_buyer:
+    label: Annual spend per buyer
+    kind: assumption
+    value: 5000
+    low: 3000
+    high: 8000
+    unit: USD/yr
+    rationale: ...
+
+methods:                         # 2 methods recommended (triangulation); any + - * / ** min() max()
+  top_down:
+    label: Top-down - industry revenue
+    formula: "industry_revenue"
+    explain: One sentence a non-expert can follow.
+  bottom_up:
+    label: Bottom-up - buyers x spend
+    formula: "buyers * spend_per_buyer"
+    explain: ...
