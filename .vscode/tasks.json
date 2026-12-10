@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Setup: create venv + install",
+      "type": "shell",
+      "windows": { "command": "py -3 -m venv .venv; .\\.venv\\Scripts\\python -m pip install -r requirements-dev.txt" },
+      "osx": { "command": "python3 -m venv .venv && ./.venv/bin/pip install -r requirements-dev.txt" },
+      "linux": { "command": "python3 -m venv .venv && ./.venv/bin/pip install -r requirements-dev.txt" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Test: pytest + lint",
+      "type": "shell",
+      "command": "python -m pytest -q; python -m ruff check .",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

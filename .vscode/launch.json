@@ -1,0 +1,43 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "▶ Run app (Streamlit)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "app.py", "--server.headless", "false"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
+      "name": "▶ Run app (offline demo data)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "streamlit",
+      "args": ["run", "app.py"],
+      "cwd": "${workspaceFolder}",
+      "env": { "TAM_DATA_MODE": "offline" }
+    },
+    {
+      "name": "CLI: size janitorial US 2025",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "tam.cli",
+      "args": ["run", "janitorial_us", "--segment", "business", "--base-year", "2025", "--out", "out"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "CLI: validate sector YAMLs",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "tam.cli",
+      "args": ["validate"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}
