@@ -62,3 +62,9 @@ def test_manual_industry_accepts_any_currency_code_and_lists_are_sorted():
     assert r["currency"] == "QAR" and "QAR" in r["tam"]["display"]["base"]
     cur = c.get("/api/catalogue").json()["currencies"]
     assert cur == sorted(cur) and "EUR" in cur
+
+
+def test_geography_lists_cover_countries_and_regions():
+    g = c.get("/api/catalogue").json()["geographies"]
+    assert len(g["countries"]) > 200 and "India" in g["countries"] and "World" in g["regions"]
+    assert g["countries"] == sorted(g["countries"]) and g["regions"] == sorted(g["regions"])

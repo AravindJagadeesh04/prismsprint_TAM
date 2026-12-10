@@ -177,7 +177,7 @@ const VIEW = {
         <div id="det" class="${scopeReady() ? "" : "hide"}" style="grid-column:1/-1"><div class="fields">
           <div style="grid-column:1/-1;margin-top:4px"><label>${num(3)} Details</label></div>
           ${c ? `<div style="grid-column:1/-1" class="note">No sourced data for this selection. You will enter the inputs yourself, and each one is labelled as yours.</div>` : ""}
-          ${dd("geo", "Geography", c ? GEOS.map(x => [x, x]) : [[s.geography, s.geography]], c ? scope.custom.geography : s.geography, "Type a geography")}
+          ${dd("geo", "Geography", c ? CAT.geographies.regions.map(x => [x, x, "Regions"]).concat(CAT.geographies.countries.map(x => [x, x, "Countries"])) : [[s.geography, s.geography]], c ? scope.custom.geography : s.geography, "Type a geography")}
           ${dd("seg", "Customer segment", c ? SEGS.map(x => [x, x]) : s.segments.map(x => [x.id, x.label]), c ? scope.custom.segment : scope.segment, "Type a customer segment")}
           ${dd("year", "Base year", YEARS.map(x => [String(x), String(x)]), String(yr), "Type a year", "number")}
           ${dd("cur", "Currency", CAT.currencies.map(x => [x, x]), scope.currency || "USD", "Type a 3-letter code")}
@@ -317,15 +317,12 @@ $("next").onclick = async () => {
   else if (s.t === "pick") { $("aimsg").innerHTML = picked.size ? `<div class="f">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; return; }
   step = Math.min(step + 1, steps.length - 1); render();
 };
-const GEOS = ["Africa", "Argentina", "Asia-Pacific", "Australia", "Brazil", "Canada", "China", "Egypt", "Europe", "France", "Germany", "Global", "India", "Indonesia", "Israel", "Italy",
-  "Japan", "Kenya", "Latin America", "Malaysia", "Mexico", "Middle East", "Netherlands", "Nigeria", "Pakistan", "Philippines", "Poland", "Russia", "Saudi Arabia", "Singapore", "South Africa",
-  "South Korea", "Spain", "Sweden", "Switzerland", "Thailand", "Turkey", "United Arab Emirates", "United Kingdom", "United States", "Vietnam"];
 const SEGS = ["All customers", "Businesses (B2B)", "Consumers (B2C)", "Education institutions", "Government", "Healthcare providers", "Large enterprises", "Small and medium businesses"];
 const YEARS = Array.from({length: 13}, (_, i) => 2018 + i);
 /* a native dropdown with a trailing "+ Add new" that reveals a text box; values not in the list are kept as added options */
 function dd(key, label, opts, cur, ph, type) {
   const adding = scope.adding === key, known = opts.some(o => o[0] === cur);
-  return `<div><label>${label}</label><select id="f-${key}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === cur && !adding ? "selected" : ""}>${esc(l)}</option>`).join("")}
+  return `<div><label>${label}</label><select id="f-${key}">${opts.map(([v, l, g], n) => `${g && g !== (opts[n - 1] || [])[2] ? `${n ? "</optgroup>" : ""}<optgroup label="${esc(g)}">` : ""}<option value="${esc(v)}" ${v === cur && !adding ? "selected" : ""}>${esc(l)}</option>`).join("")}${opts.some(o => o[2]) ? "</optgroup>" : ""}
     ${cur && !known && !adding ? `<option value="${esc(cur)}" selected>${esc(cur)}</option>` : ""}<option value="__add" ${adding ? "selected" : ""}>+ Add new</option></select>
     ${adding ? `<input ${type === "number" ? 'type="number"' : 'type="text"'} id="f-${key}-new" placeholder="${ph}" value="${known ? "" : esc(cur)}" style="margin-top:6px">` : ""}</div>`;
 }

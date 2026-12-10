@@ -15,10 +15,17 @@ from .models import ASSUMPTION, KIND_BADGE
 CURRENCIES = sorted({"USD", *FX_COUNTRY})
 
 
+@lru_cache(maxsize=1)
+def _geographies() -> dict:
+    g = json.loads((Path(__file__).resolve().parents[1] / "data" / "geographies.json").read_text(encoding="utf-8"))
+    return {"regions": g["regions"], "countries": g["countries"]}
+
+
 def catalogue() -> dict:
     """Everything a UI needs to render its pickers."""
     return {
         "ai": get_provider().label(),
+        "geographies": _geographies(),
         "currencies": CURRENCIES,
         "sectors": [{
             "id": s["id"], "name": s["name"], "naics": s.get("naics"), "geography": s["geography"]["name"],
