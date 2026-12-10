@@ -12,7 +12,7 @@ c = TestClient(app)
 def test_catalogue_and_page():
     cat = c.get("/api/catalogue").json()
     assert cat["sectors"][0]["segments"]
-    assert "Prism TAM Sizer" in c.get("/").text
+    assert "TAM Sizer" in c.get("/").text
     assert c.get("/widget.js").status_code == 200
 
 
