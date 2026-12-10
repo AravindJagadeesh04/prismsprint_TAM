@@ -19,6 +19,14 @@ button{font:inherit;cursor:pointer}.hide{display:none!important}.mute{color:#4a5
 .choice svg{width:42px;height:42px;stroke:var(--navy);fill:none;stroke-width:1.8;margin-bottom:18px}
 .choice b{display:block;font-size:22px;letter-spacing:-.01em}.choice span{color:#4a5a70}
 .choice em{display:block;margin-top:18px;font-style:normal;font-weight:700;transition:transform .25s}.choice:hover em{transform:translateX(8px)}
+.glink{position:relative;margin-top:34px;background:none;border:0;color:#b9c6d8;text-decoration:underline;font-size:14px}.glink:hover{color:#fff}
+/* ---------- guide ---------- */
+#guide{position:fixed;inset:0;background:#fff;z-index:20;overflow:auto;animation:fade .2s}
+#guide .gh{background:var(--navy);color:#fff;display:flex;align-items:center;padding:12px 28px;position:sticky;top:0}#guide .gh b{flex:1;font-size:16px}
+#guide .gh button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:6px 14px}#guide .gh button:hover{background:#fff;color:var(--navy)}
+.gb{max-width:820px;margin:0 auto;padding:28px 24px 80px}.gb h1{font-size:26px;color:var(--navy);margin:0 0 4px}.gb .lead{color:#4a5a70;margin-bottom:18px}
+.gb details{margin-top:10px}.gb summary{display:flex;gap:10px;align-items:center}.gb summary i{font-style:normal;background:var(--navy);color:#fff;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;flex:none}
+.gb ul{margin:6px 0;padding-left:20px}.gb li{margin:4px 0}.gb dt{font-weight:700;color:var(--navy);margin-top:8px}.gb dd{margin:0 0 4px}
 /* ---------- results ---------- */
 .nav{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 28px}.nav b{flex:1;font-size:16px;letter-spacing:.02em}
 .nav button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:6px 14px}.nav button:hover{background:#fff;color:var(--navy)}
@@ -80,12 +88,15 @@ input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(-
       <svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m31 31 11 11M16 21h10M21 16v10"/></svg>
       <b>AI research</b><span>Let AI find the inputs</span><em>Start →</em></button>
   </div>
+  <button class="glink" id="guide-b">How it works</button>
 </section>
 
 <section id="res" class="hide">
-  <div class="nav"><b>TAM Sizer</b><button id="tryai">Try AI instead</button><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
+  <div class="nav"><b>TAM Sizer</b><button id="guide-n">Guide</button><button id="tryai">Try AI instead</button><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
   <main><h1 class="t" id="rt"></h1><div class="sub" id="rs"></div><div id="out"></div></main>
 </section>
+
+<div id="guide" class="hide"><div class="gh"><b>Guide</b><button id="guide-x">Close</button></div><div class="gb" id="gbody"></div></div>
 
 <div id="ov" class="hide"><div class="dlg" role="dialog" aria-modal="true">
   <div class="prog"><i id="pb"></i></div>
@@ -418,7 +429,7 @@ $("back").onclick = () => { step = Math.max(step - 1, 0); render(); };
 $("x").onclick = closeModal;
 $("ov").onclick = e => { if (e.target === $("ov")) closeModal(); };
 document.onkeydown = e => {
-  if (e.key === "Escape") closeModal();
+  if (e.key === "Escape") { closeModal(); showGuide(false); }
   if (e.key === "Enter" && !$("ov").classList.contains("hide") && !["TEXTAREA", "BUTTON", "SELECT"].includes(e.target.tagName) && !$("next").disabled) $("next").click();
 };
 
@@ -456,6 +467,54 @@ function paintRes() {
     a.href = URL.createObjectURL(blob); a.download = `tam_${R.sector}_${R.base_year}.${b.dataset.x}`; a.click();
   });
 }
+
+/* ------------------------------------------------------------ guide */
+const GUIDE = [
+  ["What this tool does", `<p>It sizes the yearly market (TAM) for a service industry in a place, in two independent ways. Every number shows where it came from, and you can change any assumption and watch the answer move.</p>`],
+  ["Choose a path", `<ul><li><b>Triangulate:</b> size the market top-down and bottom-up, then compare.</li><li><b>AI research:</b> AI looks up sources for the inputs you are unsure about. The screens are ready; the research engine is the next build.</li></ul>`],
+  ["Step 1: Scope", `<ul><li><b>Industry:</b> 96 industries, A to Z. Click to see the list or type to search. Everyday words work, for example "aviation" or "hotel".</li>
+    <li><b>Subset:</b> the specific lines inside that industry. "Whole industry" covers all of them.</li>
+    <li><b>Details:</b> geography (all countries and regions), customer segment, base year and currency. Every dropdown ends with <b>+ Add new</b>.</li>
+    <li><b>Not listed: add manually</b> is at the end of both lists.</li>
+    <li>Industries tagged <b>sourced data</b> use public datasets. For all others you enter the inputs yourself. Adding a new geography or segment to a sourced industry also switches to your own inputs, because the data only covers the United States.</li>
+    <li><b>Describe it in words</b> lets AI read a plain question and fill this step in.</li></ul>`],
+  ["Step 2: Your inputs (own-data industries)", `<ul><li>Seven numbers: industry revenue, its year and growth, your customers' share of it, the number of customers, the share that buy externally, and spend per customer.</li>
+    <li>For each one, say <b>how sure you are</b>: Confident (±10%), Fairly sure (±20%) or Rough guess (±40%). That sets the likely range. <b>Set exact range</b> lets you type a low and a high instead.</li>
+    <li>Add a <b>basis</b>: paste a source link or write a note. It appears in the Sources table.</li></ul>`],
+  ["Step 3: The story, one input at a time", `<p>Each method opens with a short explanation and its formula. Then every input gets its own screen showing its value, why it was chosen, and its evidence. Type the value or drag the slider, and the running totals at the bottom update.</p>
+    <dl><dt>Sourced</dt><dd>Read directly from a public dataset. You see the link, the date retrieved and whether it was live or from the saved snapshot. These are fixed.</dd>
+    <dt>Derived</dt><dd>Calculated in code from sourced data. The calculation is shown.</dd>
+    <dt>Assumption</dt><dd>A judgement with a range. The reason is shown, and "Ask AI to back this up" adds an AI explanation, clearly labelled as not a source.</dd>
+    <dt>Proxy</dt><dd>A stand-in used when the exact figure is not published.</dd></dl>`],
+  ["How the numbers are built", `<ul><li><b>Top-down:</b> what the industry earns, grown to the base year, times your customers' share.</li>
+    <li><b>Bottom-up:</b> number of customers times the share that buy externally times their spend.</li>
+    <li><b>Base TAM</b> is the average of the two methods. If they differ by more than 25% the tool flags it, because two independent routes that agree make the number more trustworthy.</li>
+    <li><b>Low and High (P10 and P90)</b> come from 20,000 simulated runs in which every uncertain input is picked at random within its range. 80% of runs fall between them. The seed is fixed, so the result is repeatable.</li>
+    <li>All arithmetic is plain code. AI never calculates anything.</li></ul>`],
+  ["SAM and SOM", `<ul><li><b>SAM</b> (serviceable): TAM × places you can serve × customer types your offer fits × customers your channels can reach.</li>
+    <li><b>SOM</b> (obtainable): SAM × your win rate × the share you can actually deliver.</li>
+    <li>These shares depend on your company, so they start as clearly marked placeholders. A flag stays on until you set your own.</li></ul>`],
+  ["Reading the estimate page", `<ul><li><b>Tiles:</b> base TAM, low, high, and the gap between the two methods.</li><li><b>Method bars:</b> each method's value and range.</li>
+    <li><b>Market funnel:</b> TAM, SAM and SOM with ranges and shares.</li>
+    <li><b>Calculation:</b> each formula, then the same formula with your numbers filled in.</li>
+    <li><b>Sources and assumptions:</b> every input with its type, value, source link and date.</li>
+    <li><b>Sensitivity:</b> which input moves the answer most, so you know what to firm up first.</li>
+    <li><b>Flags:</b> missing data, proxies, use of the saved snapshot, and anything unusual.</li>
+    <li><b>Export:</b> a one-page summary (print it to PDF), a JSON audit trail and a CSV of the inputs.</li>
+    <li><b>Edit assumptions</b> reopens the story. <b>Try AI instead</b> switches path.</li></ul>`],
+  ["Where the data comes from", `<ul><li>Public sources only: FRED and the U.S. Census Bureau for industry revenue, the EIA for building floorspace, and the World Bank for exchange rates and country lists. The industry list is the Census 2022 NAICS classification.</li>
+    <li>The tool tries live data first, then a saved copy, then the bundled snapshot. It never invents a figure; if nothing is available the input is flagged as missing.</li>
+    <li>Currencies other than USD are converted at the World Bank's official annual rate.</li></ul>`],
+  ["Testing shortcuts", `<ul><li><b>Fill sample</b> (top right of the first step) picks an industry, geography, segment, year and currency for you.</li>
+    <li><b>Fill sample values</b> (inputs step) fills all seven numbers with a coherent example.</li>
+    <li>To try the sourced path instead, search "janitor" and choose Janitorial Services.</li></ul>`],
+  ["Words used", `<dl><dt>TAM / SAM / SOM</dt><dd>Total, serviceable and obtainable market, from widest to narrowest.</dd><dt>P10 / P90</dt><dd>The 10th and 90th percentiles of the simulated results. They are the low and high.</dd>
+    <dt>NAICS</dt><dd>The standard North American industry classification used for the industry lists.</dd><dt>Snapshot</dt><dd>A saved copy of source data with its original link and date, used when live data is unavailable.</dd></dl>`],
+];
+$("gbody").innerHTML = `<h1>How it works</h1><div class="lead">Everything in this tool, in the order you meet it.</div>` +
+  GUIDE.map(([h, b], n) => `<details ${n === 0 ? "open" : ""}><summary><i>${n + 1}</i>${esc(h)}</summary>${b}</details>`).join("");
+const showGuide = on => $("guide").classList.toggle("hide", !on);
+$("guide-b").onclick = () => showGuide(true); $("guide-n").onclick = () => showGuide(true); $("guide-x").onclick = () => showGuide(false);
 
 /* ------------------------------------------------------------ nav */
 document.querySelectorAll(".choice").forEach(b => b.onclick = () => openModal(b.dataset.m));
