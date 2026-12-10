@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prism TAM Sizer</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d1d1f;--mute:#6b7280;--line:#e3e3e8;--brand:#4c6ef5;--g:#12b886;--y:#fab005;--r:#fa5252}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px;margin:0 8px 0 0}.embed header h1{display:none}
+label{font-size:11px;color:var(--mute);display:block}select,input,textarea,button{font:inherit}
+select,input[type=number],textarea{border:1px solid var(--line);border-radius:6px;padding:5px 8px;background:#fff}
+button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 10px;cursor:pointer}button:hover{border-color:var(--brand)}
+main{padding:14px 16px;max-width:1180px;margin:auto}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.ask{display:flex;gap:8px}.ask textarea{flex:1;height:36px;resize:vertical}.note{font-size:12px;color:#9a6700;margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.kpi small{color:var(--mute)}.kpi b{display:block;font-size:22px}.kpi.main b{color:var(--brand)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 18px}
+.sl label{display:flex;justify-content:space-between;gap:8px;color:var(--ink);font-size:12px}.sl input{width:100%}.sl .v{font-weight:600;white-space:nowrap}
+.sl.edited .v{color:var(--brand)}.sl .rng{font-size:11px;color:var(--mute)}
+nav{display:flex;gap:4px;margin:12px 0 8px;flex-wrap:wrap}nav button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}.n{text-align:right;white-space:nowrap}
+pre{background:#f1f3f5;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px;margin:6px 0}
+.bar{position:relative;height:26px;background:#eef0f3;border-radius:5px;margin:6px 0}.bar i{position:absolute;top:0;bottom:0;border-radius:5px;opacity:.9}
+.bar .rg{background:rgba(76,110,245,.25)}.bar .pt{width:3px;background:#1d1d1f;border-radius:0}.bl{display:grid;grid-template-columns:230px 1fr 120px;gap:8px;align-items:center;font-size:12px}
+.f{padding:3px 0}.f.error{color:#b42318}.f.warn{color:#9a6700}.pill{font-size:11px;padding:1px 7px;border-radius:9px;background:#eef0f3}
+.hide{display:none}a{color:var(--brand)}.small{font-size:11px;color:var(--mute)}
+@media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.bl{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header>
+  <h1>📐 Prism TAM Sizer</h1>
+  <div><label>Service category</label><select id="sector"></select></div>
+  <div><label>Geography</label><select id="geo" disabled></select></div>
+  <div><label>Customer segment</label><select id="segment"></select></div>
+  <div><label>Base year</label><input id="year" type="number" min="2018" max="2035" style="width:80px"></div>
+  <div><label>Currency</label><select id="currency"></select></div>
+  <div><label>Data</label><select id="mode"><option value="live">live (falls back to snapshot)</option><option value="offline">offline snapshot</option></select></div>
+  <button id="refresh" title="Re-fetch source data">↻</button><span class="small" id="ai"></span>
+</header>
+<main>
+  <div class="card"><div class="ask"><textarea id="q" placeholder="Ask in plain English: What is the annual TAM for outsourced office cleaning in the USA in 2025?"></textarea><button id="askbtn">Interpret with AI</button></div><div id="interp"></div></div>
+  <div class="small" id="desc" style="margin-bottom:8px"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card" style="margin-top:12px"><b>🎛️ Adjust assumptions</b> <span class="small">· TAM updates instantly · <a href="#" id="reset">reset</a></span><div class="sliders" id="sliders" style="margin-top:8px"></div></div>
+  <div class="card" id="narr"></div><div id="errs"></div>
+  <nav id="tabs"></nav>
+  <div class="card" id="panel"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id), P = new URLSearchParams(location.search);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link = (u, t) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || "open ↗")}</a>` : "";
+if (P.get("embed")) document.body.classList.add("embed");
+let CAT, R, overrides = {}, tab = "tri", timer, buildKey = "";
+const TABS = {tri:"📊 Triangulation", calc:"🧮 Calculation", src:"📚 Sources & assumptions", sens:"🌪️ Sensitivity", flags:"🚩 Flags", exp:"⬇️ Export"};
+
+async function api(path, body) {
+  const r = await fetch("api/" + path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
+  return r;
+}
+const sec = () => CAT.sectors.find(s => s.id === $("sector").value);
+const req = () => ({sector: $("sector").value, segment: $("segment").value || null, base_year: +$("year").value || null,
+                    currency: $("currency").value, mode: $("mode").value, overrides});
+const fill = (el, items, sel) => { el.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); if (sel != null) el.value = sel; };
+
+function pickSector() {
+  const s = sec(); fill($("geo"), [[s.geography, s.geography]]);
+  fill($("segment"), s.segments.map(x => [x.id, x.label]), s.segments.some(x => x.id === P.get("segment")) ? P.get("segment") : null);
+  $("year").value = P.get("year") || s.default_base_year; $("desc").textContent = s.description; overrides = {};
+}
+async function run() {
+  try { R = await (await api("size", req())).json(); } catch (e) { $("errs").innerHTML = `<div class="f error">⛔ ${esc(e.message)}</div>`; return; }
+  const key = [R.sector, R.segment].join("|");
+  if (key !== buildKey) { buildKey = key; buildSliders(); }
+  paint();
+}
+const later = () => { clearTimeout(timer); timer = setTimeout(run, 120); };
+
+function fmtv(i, v) {
+  if (i.unit === "share") return (v * 100).toFixed(1) + "%";
+  if (i.unit === "%/yr") return (v * 100).toFixed(2) + "%/yr";
+  return (+v.toPrecision(4)).toLocaleString() + (i.unit ? " " + i.unit : "");
+}
+function buildSliders() {
+  $("sliders").innerHTML = R.inputs.filter(i => i.adjustable).map(i => {
+    const lo = Math.min(i.low, i.value), hi = Math.max(i.high, i.value), sp = hi - lo;
+    return `<div class="sl" id="sl_${i.name}"><label title="${esc(i.rationale)}"><span>${R.kinds[i.kind].split(" ")[0]} ${esc(i.label)}</span><span class="v"></span></label>
+      <input type="range" data-n="${i.name}" min="${lo - .5 * sp}" max="${hi + .5 * sp}" step="${sp / 200 || .001}" value="${i.original}">
+      <div class="rng">range ${fmtv(i, lo)} to ${fmtv(i, hi)}</div></div>`;
+  }).join("");
+  $("sliders").querySelectorAll("input").forEach(el => el.oninput = () => {
+    const i = R.inputs.find(x => x.name === el.dataset.n), v = +el.value;
+    if (Math.abs(v - i.original) > +el.step / 2) overrides[i.name] = v; else delete overrides[i.name];
+    syncSliderLabels(); later();
+  });
+  syncSliderLabels();
+}
+function syncSliderLabels() {
+  R.inputs.filter(i => i.adjustable).forEach(i => {
+    const el = $("sl_" + i.name); if (!el) return;
+    const v = overrides[i.name] ?? i.original; el.classList.toggle("edited", i.name in overrides);
+    el.querySelector(".v").textContent = fmtv(i, v);
+  });
+}
+
+function paint() {
+  const t = R.tam; $("ai").textContent = "AI: " + CAT.ai;
+  $("kpis").innerHTML = [["Base TAM", t.display.base, "main"], ["Low (P10)", t.display.low], ["High (P90)", t.display.high],
+    ["Method gap", t.gap_pct == null ? "n/a" : Math.round(t.gap_pct * 100) + "%"]].map(([a, b, c]) => `<div class="kpi ${c || ""}"><small>${a}</small><b>${esc(b)}</b></div>`).join("");
+  $("narr").innerHTML = `${esc(R.narrative.text)}<div class="small">Summary: ${esc(R.narrative.engine)}${R.narrative.note ? " · " + esc(R.narrative.note) : ""}</div>`;
+  $("errs").innerHTML = R.flags.filter(f => f.level === "error").map(f => `<div class="f error">⛔ ${esc(f.msg)}</div>`).join("");
+  $("tabs").innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${v}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { tab = b.dataset.t; paint(); });
+  $("panel").innerHTML = VIEWS[tab]();
+  if (tab === "src") wireExplain();
+  if (tab === "exp") $("panel").querySelectorAll("[data-x]").forEach(b => b.onclick = () => download(b.dataset.x));
+  syncSliderLabels();
+}
+
+const money = (v, k) => v == null ? "n/a" : (v * k >= 1e9 ? (v * k / 1e9).toFixed(1) + "bn" : (v * k / 1e6).toFixed(1) + "m");
+const VIEWS = {
+  tri() {
+    const k = R.tam.k, ms = R.methods.filter(m => m.value != null), pool = ms.flatMap(m => [m.p10, m.p90]).concat(R.tam.high || 0), max = Math.max(...pool) * 1.05 || 1;
+    const pc = v => (v / max * 100).toFixed(2) + "%";
+    return ms.map(m => `<div class="bl"><div>${esc(m.label.split(" - ")[0])}</div>
+      <div class="bar"><i class="rg" style="left:${pc(m.p10)};width:calc(${pc(m.p90)} - ${pc(m.p10)})"></i><i class="pt" style="left:${pc(m.value)}"></i></div>
+      <div class="n"><b>${esc(m.display)}</b></div></div>`).join("") +
+      `<div class="bl"><div><b>Blended (mean)</b></div><div class="bar"><i class="rg" style="left:${pc(R.tam.low)};width:calc(${pc(R.tam.high)} - ${pc(R.tam.low)})"></i><i class="pt" style="left:${pc(R.tam.base)}"></i></div><div class="n"><b>${esc(R.tam.display.base)}</b></div></div>
+      <p class="small">Dark tick = point estimate; shaded band = P10 to P90 (Monte Carlo). Two independent methods that agree make the figure more defensible. Axis: ${esc(R.currency)} ${money(max / k, k)} max.</p>`;
+  },
+  calc() {
+    return R.methods.map(m => `<h4>${esc(m.label)}</h4><div class="small">${esc(m.explain)}</div><pre>TAM = ${esc(m.formula)}\n    = ${esc(m.substituted)}\n    = ${esc(m.display)}</pre>`).join("") +
+      `<p><b>Base TAM</b> = mean of methods = <b>${esc(R.tam.display.base)}</b> (${esc(R.currency)}, nominal, ${R.base_year}). <b>Range</b> = P10 to P90 of 20,000 Monte Carlo draws (triangular distributions on every ranged input, fixed seed, reproducible).</p>` +
+      (R.fx ? `<p class="small">FX: ${(+R.fx.rate).toFixed(3)} ${esc(R.fx.currency)}/USD, World Bank official rate ${esc(R.fx.year)} (${link(R.fx.source_url, "source")}, retrieved ${esc(R.fx.retrieved_at)}).</p>` : "");
+  },
+  src() {
+    return `<table><tr><th>Type</th><th>Input</th><th>Value</th><th>Range</th><th>Source</th><th>Retrieved</th><th></th></tr>` + R.inputs.map(i =>
+      `<tr><td>${esc(R.kinds[i.kind])}${i.proxy ? ' <span class="pill">proxy</span>' : ""}</td><td title="${esc(i.calc || i.rationale)}">${esc(i.label)}</td>
+       <td class="n">${esc(i.display)}${i.name in overrides ? " ✏️" : ""}</td><td class="n">${i.low != null && i.low !== i.high ? esc(fmtv(i, i.low) + " to " + fmtv(i, i.high)) : ""}</td>
+       <td>${link(i.source_url, i.source_title.slice(0, 55)) || `<span class="small">${esc((i.rationale || "").slice(0, 160))}</span>`}</td><td>${esc(i.retrieved_at)} <span class="small">${esc(i.origin)}</span></td>
+       <td>${i.kind === "assumption" ? `<button data-e="${esc(i.name)}">🤖 Explain</button>` : ""}</td></tr>
+       ${i.calc ? `<tr><td></td><td colspan="6" class="small">${esc(i.calc)}</td></tr>` : ""}`).join("") + `</table><div id="expl"></div>
+       <p class="small">🟢 Sourced: read from a public dataset · 🟡 Derived: computed in code from sourced data · 🔴 Assumption: analyst judgement with a range · ⚪ User input</p>`;
+  },
+  sens() {
+    return R.methods.map(m => {
+      if (!m.tornado.length) return `<h4>${esc(m.label)}</h4><div class="small">No ranged inputs.</div>`;
+      const sw = Math.max(...m.tornado.map(t => t.swing)) || 1, k = R.tam.k;
+      return `<h4>${esc(m.label)}</h4>` + m.tornado.map(t => {
+        const lo = Math.min(t.tam_at_low, t.tam_at_high), hi = Math.max(t.tam_at_low, t.tam_at_high), mn = m.value - sw, span = 2 * sw;
+        return `<div class="bl"><div>${esc(t.label)}</div><div class="bar"><i class="rg" style="background:rgba(250,82,82,.55);left:${((lo - mn) / span * 100).toFixed(1)}%;width:${((hi - lo) / span * 100).toFixed(1)}%"></i><i class="pt" style="left:50%"></i></div>
+          <div class="n">${money(lo, k)} to ${money(hi, k)} <span class="small">(${(t.swing_pct * 100).toFixed(0)}%)</span></div></div>`;
+      }).join("");
+    }).join("") + `<p class="small">Each bar moves one input across its low to high range with all others held at base. Longest bar = the assumption to firm up first.</p>`;
+  },
+  flags() { return R.flags.map(f => `<div class="f ${f.level}">${{error: "⛔", warn: "⚠️", info: "ℹ️", ok: "✅"}[f.level] || "•"} ${esc(f.msg)}</div>`).join(""); },
+  exp() { return `<button data-x="html">One-page summary (HTML, print to PDF)</button> <button data-x="json">Audit trail (JSON)</button> <button data-x="csv">Input ledger (CSV)</button>
+    <p class="small">Exports use the current slider values.</p>`; },
+};
+
+function wireExplain() {
+  $("panel").querySelectorAll("[data-e]").forEach(b => b.onclick = async () => {
+    $("expl").innerHTML = '<p class="small">Thinking…</p>';
+    const x = await (await api("explain", {...req(), input: b.dataset.e})).json();
+    $("expl").innerHTML = `<div class="card">${esc(x.text)}<div class="small">AI-generated explanation (${esc(x.engine)}). This is not a source.</div></div>`;
+  });
+}
+async function download(fmt) {
+  const blob = await (await api("export/" + fmt, req())).blob(), a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `tam_${R.sector}_${R.base_year}.${fmt}`; a.click(); URL.revokeObjectURL(a.href);
+}
+
+$("askbtn").onclick = async () => {
+  if (!$("q").value.trim()) return;
+  const it = await (await api("interpret", {question: $("q").value})).json();
+  if (it.sector_id) { $("sector").value = it.sector_id; pickSector(); if (it.segment) $("segment").value = it.segment; if (it.base_year) $("year").value = it.base_year; }
+  $("interp").innerHTML = `<div class="small">Interpreted by ${esc(it.engine)} (confidence ${esc(it.confidence)}): ${esc(it.sector_id || "no matching sector")} · ${esc(it.segment || "-")} · ${esc(it.base_year || "-")}</div>` +
+    (it.notes || []).map(n => `<div class="note">⚠️ ${esc(n)}</div>`).join("") +
+    (it.sector_id ? "" : `<div class="note">No sector config matches. Add one in sectors/*.yaml (see sectors/_template.yaml).</div>`);
+  if (it.sector_id) run();
+};
+$("reset").onclick = e => { e.preventDefault(); overrides = {}; buildKey = ""; run(); };
+$("refresh").onclick = async () => { await api("refresh", {}); run(); };
+["segment", "year", "currency", "mode"].forEach(id => $(id).onchange = () => { if (id === "segment") { overrides = {}; } run(); });
+$("sector").onchange = () => { pickSector(); run(); };
+
+(async () => {
+  CAT = await (await api("catalogue")).json();
+  fill($("sector"), CAT.sectors.map(s => [s.id, `${s.name} (NAICS ${s.naics || "-"})`]), CAT.sectors.some(s => s.id === P.get("sector")) ? P.get("sector") : null);
+  fill($("currency"), CAT.currencies.map(c => [c, c]), P.get("currency") || "USD");
+  pickSector(); run();
+})();
+</script>
+</body></html>

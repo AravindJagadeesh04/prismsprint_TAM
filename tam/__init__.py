@@ -9,7 +9,7 @@ def _load_dotenv() -> None:
     """Minimal .env loader (no extra dependency). Real env vars take precedence."""
     f = Path(__file__).resolve().parents[1] / ".env"
     if f.exists():
-        for line in f.read_text().splitlines():
+        for line in f.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line and not line.startswith("#") and "=" in line:
                 k, v = line.split("=", 1)

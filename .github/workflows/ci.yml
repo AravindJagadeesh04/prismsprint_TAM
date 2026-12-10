@@ -21,8 +21,8 @@ jobs:
         with: { name: example-tam-output, path: out/ }
       - name: App boots
         run: |
-          streamlit run app.py --server.headless true --server.port 8501 &
-          for i in $(seq 1 30); do curl -sf localhost:8501/_stcore/health && exit 0; sleep 1; done; exit 1
+          uvicorn api:app --port 8000 &
+          for i in $(seq 1 30); do curl -sf localhost:8000/api/catalogue && exit 0; sleep 1; done; exit 1
 
   live-data:
     # Separate, non-blocking job: tells you early if a public API changed format.

@@ -22,50 +22,44 @@ reproducible). A gap of more than 25% between the methods is flagged.
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
-cp .env.example .env                                   # optional
-streamlit run app.py                                   # http://localhost:8501
+uvicorn api:app --port 8000                            # web app: http://localhost:8000  (API docs: /docs)
 ```
 
-CLI (same engine, no UI):
+CLI (same engine, no UI): `python -m tam.cli run janitorial_us --set outsourced_share=0.7 --out out/`,
+`python -m tam.cli ask "..."`, `validate`, `refresh-snapshot`; tests: `pytest -q`.
 
-```bash
-python -m tam.cli list
-python -m tam.cli run janitorial_us --segment business --base-year 2025 --set outsourced_share=0.7 --out out/
-python -m tam.cli ask "What is the annual TAM for outsourced office cleaning in the USA in 2025?"
-python -m tam.cli validate          # check all sector YAMLs
-python -m tam.cli refresh-snapshot  # pull live data into data/snapshot.json
-pytest -q
-```
+## Use it as a web app *or* a plugin
+
+One backend, one static page, three ways to use it:
+
+| Mode | How |
+|---|---|
+| **Web app** | Open `http://host:8000/` |
+| **Embeddable plugin** | Paste on any page (intranet, Notion embed, CMS, Teams tab): `<script src="http://host:8000/widget.js" data-sector="janitorial_us" data-segment="business" data-year="2025"></script>` |
+| **API for other hosts** | `POST /api/size {sector, segment, base_year, currency, overrides:{outsourced_share:0.7}}` returns the full result (TAM, range, methods, ledger, sensitivity, flags). CORS is open, so an Excel add-in, browser-extension side panel or agent tool can call it. Also `/api/catalogue`, `/api/interpret`, `/api/explain`, `/api/export/{html,json,csv}` |
 
 ## User guide (UI)
 
-1. **Ask** (optional): type a question and click *Interpret with AI*. The tool fills in sector, segment and year,
-   and flags questions it can't size (e.g. "tea *products*" are goods, not a service).
-2. **Choose** the service category, target customer segment, base year and display currency (INR, GBP, … converted at
-   the World Bank official rate, which is also sourced).
-3. **Adjust** any 🔴 assumption or 🟡 derived input with the sliders. The TAM, range and charts update instantly.
-4. Review the tabs:
-   - **Triangulation**: both methods side by side with P10 to P90 whiskers
-   - **Calculation**: each formula, then the same formula with the numbers filled in, then the result
-   - **Sources & assumptions**: the full input ledger with links, retrieval dates and the rationale for each assumption
-   - **Sensitivity**: a tornado chart of which input moves the TAM most
-   - **Flags**: missing data, proxies, offline snapshot use, extrapolation distance, the gap between methods
-5. **Export**: a one-page HTML summary (print it to PDF), a JSON audit trail, and a CSV of the inputs.
+1. **Ask** (optional): type a question and click *Interpret with AI*. Sector, segment and year are filled in, and
+   questions it can't size (e.g. "tea *products*" are goods, not a service) are flagged.
+2. **Choose** service category, customer segment, base year and display currency (World Bank official FX, sourced).
+3. **Adjust** any 🔴 assumption or 🟡 derived input with the sliders. TAM, range and charts update instantly.
+4. Review the tabs: Triangulation, Calculation, Sources & assumptions, Sensitivity, Flags, Export.
+5. **Export**: one-page HTML summary (print to PDF), JSON audit trail, CSV input ledger. Exports use the current slider values.
 
 ## Architecture
 
 ```
-question ──► AI interpret (validated against the sector catalogue) ──► sector / segment / year
-                                                                    │
+question ──► AI interpret (validated against the sector catalogue)
 sectors/*.yaml ──► resolve inputs ──► connectors: live API → cache → snapshot (never invents data)
-                                    │
-                                    ▼
-                       ResolvedInput {value, kind, source_url, retrieved_at, calc, rationale, range}
-                                    │
-              engine.compute (pure Python): methods → Monte Carlo → tornado → flags
-                                    │
-          Streamlit UI  ·  CLI  ·  exports (HTML one-pager, JSON audit, CSV ledger)
+                         ResolvedInput {value, kind, source_url, retrieved_at, calc, rationale, range}
+                         engine.compute (pure Python): methods → Monte Carlo → tornado → flags
+                         tam/service.py  (JSON in / JSON out)
+                    ┌────────────┼─────────────┐
+                 api.py (FastAPI)           tam/cli.py
+        web/index.html · web/widget.js
 ```
+
 
 | Path | What |
 |---|---|
@@ -74,6 +68,7 @@ sectors/*.yaml ──► resolve inputs ──► connectors: live API → cache
 | `tam/resolve.py` | Transforms: latest, CAGR, annualise, ratio over shared periods; records how each value was calculated |
 | `tam/formula.py` | Safe formula evaluator (AST whitelist: + − × ÷ ** min max), no `eval` |
 | `tam/engine.py` | Methods, triangulation, Monte Carlo, tornado, flags, FX |
+| `tam/service.py`, `api.py`, `web/` | JSON service, HTTP API, and the single-page UI + embeddable widget |
 | `tam/ai/` | LLM providers (none / Ollama / OpenAI-compatible) and four guarded AI tasks |
 | `data/snapshot.json` | Offline copy of every source figure, with its URL and retrieval date |
 
@@ -102,10 +97,10 @@ Local model: `ollama pull qwen2.5:7b-instruct`, then set `TAM_LLM_PROVIDER=ollam
 
 ## Deploy
 
-- **Docker:** `docker build -t tam . && docker run -p 8501:8501 --env-file .env tam`
-- **Streamlit Community Cloud** (free): point it at this repo and `app.py`. Set secrets as env vars.
+- **Docker:** `docker build -t tam . && docker run -p 8000:8000 --env-file .env tam`
+- Any free Python host (Render, Fly, Azure App Service): start command `uvicorn api:app --host 0.0.0.0 --port $PORT`.
 - **CI** (`.github/workflows/ci.yml`): lint → validate YAMLs → tests (offline) → example output saved as a build artifact
-  → check the app boots. A separate non-blocking job checks that the live APIs still respond in the expected format.
+  → check the API boots. A separate non-blocking job checks that the live APIs still respond in the expected format.
 
 ## Known limitations
 

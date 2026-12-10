@@ -22,7 +22,7 @@ def list_sectors() -> dict[str, dict]:
     for f in sorted(SECTOR_DIR.glob("*.yaml")):
         if f.name.startswith("_"):
             continue
-        cfg = yaml.safe_load(f.read_text())
+        cfg = yaml.safe_load(f.read_text(encoding="utf-8"))
         out[cfg["id"]] = cfg
     return out
 

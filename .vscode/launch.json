@@ -2,11 +2,11 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "▶ Run app (Streamlit)",
+      "name": "▶ Run app (http://localhost:8000)",
       "type": "debugpy",
       "request": "launch",
-      "module": "streamlit",
-      "args": ["run", "app.py", "--server.headless", "false"],
+      "module": "uvicorn",
+      "args": ["api:app", "--port", "8000", "--reload"],
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "justMyCode": true
@@ -15,8 +15,8 @@
       "name": "▶ Run app (offline demo data)",
       "type": "debugpy",
       "request": "launch",
-      "module": "streamlit",
-      "args": ["run", "app.py"],
+      "module": "uvicorn",
+      "args": ["api:app", "--port", "8000"],
       "cwd": "${workspaceFolder}",
       "env": { "TAM_DATA_MODE": "offline" }
     },

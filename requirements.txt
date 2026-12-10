@@ -1,6 +1,5 @@
-streamlit>=1.36
-pandas>=2.0
+fastapi>=0.110
+uvicorn>=0.29
 numpy>=1.26
-plotly>=5.20
 pyyaml>=6.0
 requests>=2.31
