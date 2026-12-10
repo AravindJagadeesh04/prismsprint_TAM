@@ -46,6 +46,7 @@ a{color:var(--navy);font-weight:600}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4a5a70}.dh button{background:none;border:0;font-size:20px;line-height:1;color:var(--navy)}
 .db{padding:10px 22px 18px;overflow:auto;flex:1}
 .db h2{font-size:24px;color:var(--navy);margin:6px 0 4px;letter-spacing:-.01em}
+.vrow{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}.vin{font:inherit;font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.02em;width:min(100%,340px);border:0;border-bottom:2px solid var(--line);border-radius:0;padding:0 0 2px;background:transparent}.vin:focus{outline:0;border-bottom-color:var(--navy)}.vunit{font-size:15px;color:#4a5a70}
 .val{font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:8px 0 2px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70;margin-bottom:4px}
@@ -110,6 +111,9 @@ const req = () => ({sector: scope.sector, segment: isCustom() ? "custom" : scope
   ...(isCustom() ? {custom: {...scope.custom, currency: scope.currency}} : {})});
 const fmtv = (i, v) => i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit === "%/yr" ? (v * 100).toFixed(2) + "%/yr" : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + "bn" : (+v.toPrecision(4)).toLocaleString("en-US")) + (i.unit ? " " + i.unit : "");
 const money = (v, k) => v == null ? "n/a" : v * k >= 1e9 ? (v * k / 1e9).toFixed(1) + "bn" : (v * k / 1e6).toFixed(1) + "m";
+const isPct = i => i.unit === "share" || i.unit === "%/yr";
+const disp = (i, v) => isPct(i) ? +(v * 100).toPrecision(5) : +(+v).toPrecision(6);
+const unitOf = i => isPct(i) ? (i.unit === "%/yr" ? "% per year" : "%") : i.unit;
 const KIND = {sourced: "Sourced", derived: "Derived", assumption: "Assumption", user: "User"};
 
 /* landing animation: random bar rhythm */
@@ -223,7 +227,8 @@ const VIEW = {
          ${i.calc ? `<div style="margin-top:6px;font-size:13px">${esc(i.calc)}</div>` : ""}
          ${i.rationale ? `<div style="margin-top:6px">${esc(i.rationale)}</div>` : ""}${i.proxy ? `<div style="margin-top:6px"><span class="tag">Proxy</span> A stand-in for a figure that is not published directly.</div>` : ""}</div>`;
     return `<span class="tag ${i.kind === "assumption" ? "solid" : ""}">${KIND[i.kind]}</span><h2 style="margin-top:12px">${esc(i.label)}</h2>
-      <div class="val" id="v">${esc(fmtv(i, cur))}</div>
+      ${adj ? `<div class="vrow"><input type="number" step="any" class="vin" id="vi" value="${disp(i, cur)}" aria-label="${esc(i.label)}"><span class="vunit">${esc(unitOf(i))}</span></div>`
+        : `<div class="val" id="v">${esc(fmtv(i, cur))}</div>`}
       ${adj ? `<input type="range" id="sl" min="${lo - .5 * sp}" max="${hi + .5 * sp}" step="${sp / 200 || .001}" value="${cur}">
         <div class="ends"><span>${esc(fmtv(i, lo))}</span><span id="ed">${edited ? "edited · " : ""}<button class="link" id="rs0">reset</button></span><span>${esc(fmtv(i, hi))}</span></div>` : `<div class="mute">Fixed: taken directly from the source.</div>`}
       ${backing}`;
@@ -314,7 +319,13 @@ const WIRE = {
   input(s) {
     const i = R.inputs.find(x => x.name === s.n), sl = $("sl");
     if (sl) {
-      sl.oninput = () => { const v = +sl.value; if (Math.abs(v - i.original) > +sl.step / 2) overrides[i.name] = v; else delete overrides[i.name]; $("v").textContent = fmtv(i, v); later(); };
+      const apply = v => { if (Math.abs(v - i.original) > +sl.step / 2) overrides[i.name] = v; else delete overrides[i.name]; later(); };
+      sl.oninput = () => { const v = +sl.value; $("vi").value = disp(i, v); apply(v); };
+      $("vi").oninput = () => {   // typing is allowed to go beyond the slider's ends
+        let x = parseFloat($("vi").value); if (isNaN(x)) return;
+        if (i.unit === "share") x = Math.min(Math.max(x, 0), 100);
+        const v = isPct(i) ? x / 100 : x; sl.value = v; apply(v);
+      };
       $("rs0").onclick = () => { delete overrides[i.name]; render(); later(); };
     }
     const b = $("ai-why");
