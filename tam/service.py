@@ -36,7 +36,10 @@ def _resolved(sector_id: str, segment: str | None, mode: str):
 @lru_cache(maxsize=1)
 def industries() -> dict:
     """Full NAICS 2022 list (U.S. Census Bureau) + which industries have a sourced data pack."""
-    data = json.loads((Path(__file__).resolve().parents[1] / "data" / "naics_2022.json").read_text(encoding="utf-8"))
+    data_dir = Path(__file__).resolve().parents[1] / "data"
+    data = json.loads((data_dir / "naics_2022.json").read_text(encoding="utf-8"))
+    aliases = json.loads((data_dir / "search_aliases.json").read_text(encoding="utf-8"))
+    data["aliases"] = {k: v for k, v in aliases.items() if k != "note"}
     data["packs"] = {s["naics"]: s["id"] for s in list_sectors().values() if s.get("naics")}
     data["fields"] = custom.FIELDS
     return data

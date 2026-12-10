@@ -60,6 +60,7 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 .pick{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:400;margin:0}.pick input{width:auto;accent-color:var(--navy)}
 .cb{position:relative}.cblist{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:270px;overflow:auto;z-index:5;box-shadow:0 12px 28px rgba(10,37,64,.18)}
 .opt{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.opt:hover{background:var(--tint)}.opt small{color:#4a5a70;white-space:nowrap}.opt.add{font-weight:700;color:var(--navy);border-top:1px solid var(--line)}
+.hits{border:1px solid var(--line);border-radius:8px;margin-top:4px;max-height:220px;overflow:auto}.hit{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px}.hit:hover{background:var(--tint)}.hit small{color:#4a5a70}
 .num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;margin-right:6px}
 .note{border-left:3px solid var(--navy);background:var(--tint);padding:8px 12px;margin-top:12px}
 .fld{border-bottom:1px solid var(--line);padding:12px 0}.fld:last-of-type{border:0}.fh{display:flex;flex-direction:column;margin-bottom:4px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.trio.one{grid-template-columns:1fr}
@@ -170,6 +171,7 @@ const VIEW = {
     const num = n => `<span class="num">${n}</span>`;
     return `<h2>What are we sizing?</h2>
       <div class="fields">
+        <div style="grid-column:1/-1"><label>Search</label><input type="text" id="f-find" autocomplete="off" placeholder="Type any word, e.g. aviation, hotel, pharma, 3D printing"><div class="hits hide" id="hits"></div></div>
         <div style="grid-column:1/-1"><label>${num(1)} Industry</label>
           <select id="f-grp"><option value="" disabled ${g ? "" : "selected"}>Select an industry</option>${groups.map(([k, v]) => `<option value="${k}" ${k === g ? "selected" : ""}>${esc(v)}</option>`).join("")}<option value="__other" ${g === "__other" ? "selected" : ""}>Not listed: add manually</option></select></div>
         ${g === "__other" ? `<div style="grid-column:1/-1"><label>${num(2)} Industry name</label><input type="text" id="f-name" placeholder="e.g. Drone delivery services" value="${esc(scope.custom.name)}"></div>`
@@ -242,11 +244,24 @@ const WIRE = {
     const reset = () => { overrides = {}; R = null; }, ready = () => { $("next").disabled = !scopeReady(); $("det").classList.toggle("hide", !scopeReady()); };
     const open = el => { el.focus(); try { el.showPicker && el.showPicker(); } catch (e) {} };
     $("f-grp").onchange = () => { scope.grp = $("f-grp").value; scope.sub = ""; scope.subname = ""; if (scope.grp === "__other") useCustom("", ""); reset(); render(); const n = $("f-sub") || $("f-name"); if (n) open(n); };
-    if ($("f-sub")) $("f-sub").onchange = () => {
-      const v = scope.sub = $("f-sub").value, it = INDS.industries.find(x => x.code === v); reset();
+    const pickSub = v => {
+      const it = INDS.industries.find(x => x.code === v); scope.sub = v; reset();
       if (INDS.packs[v]) selectPack(INDS.packs[v]); else if (v === "__all") useCustom(INDS.groups[scope.grp], scope.grp); else if (v === "__other") useCustom("", ""); else useCustom(it.title, v);
       render(); if (v === "__other") $("f-name").focus(); else ($("f-geo") || $("next")).focus();
     };
+    if ($("f-sub")) $("f-sub").onchange = () => pickSub($("f-sub").value);
+    const find = $("f-find"), hits = $("hits"); let found = [];
+    find.oninput = () => {
+      const q = find.value.trim().toLowerCase(); if (q.length < 2) { hits.classList.add("hide"); return; }
+      const pre = Object.entries(INDS.aliases).filter(([k]) => k.includes(q) || q.includes(k)).flatMap(([, v]) => v);
+      const score = it => { const t = it.title.toLowerCase(), g = INDS.groups[it.group].toLowerCase();
+        return pre.some(p => it.code.startsWith(p)) ? 1 : t.startsWith(q) ? 0 : t.includes(q) ? 2 : g.includes(q) ? 3 : it.code.startsWith(q) ? 0 : 9; };
+      found = INDS.industries.map(it => [score(it), it]).filter(x => x[0] < 9).sort((a, b) => a[0] - b[0] || a[1].title.localeCompare(b[1].title)).slice(0, 15).map(x => x[1]);
+      hits.innerHTML = found.length ? found.map((it, n) => `<div class="hit" data-n="${n}"><span>${esc(it.title)}</span><small>${esc(INDS.groups[it.group])}${it.code in INDS.packs ? " · sourced data" : ""}</small></div>`).join("")
+        : `<div class="hit"><small>No match. Pick from the lists below or add it manually.</small></div>`;
+      hits.classList.remove("hide");
+    };
+    hits.onmousedown = e => { const h = e.target.closest(".hit"); if (!h || h.dataset.n === undefined) return; e.preventDefault(); const it = found[+h.dataset.n]; scope.grp = it.group; pickSub(it.code); };
     if ($("f-name")) $("f-name").oninput = () => {
       const v = $("f-name").value.trim(); scope.subname = v;
       useCustom(scope.grp === "__other" ? v : v ? `${INDS.groups[scope.grp]}: ${v}` : "", ""); ready();
