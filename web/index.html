@@ -2,222 +2,288 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAM Sizer</title>
 <style>
-:root{--nav:#083a5f;--nav2:#052d4b;--ink:#111827;--mute:#5f6b7a;--line:#dfe3e8;--brand:#0b4a78;--soft:#f2f6fa;--mid:#9cc3e6;--pink:#d6336c;--yel:#fbf0a6;--yelt:#5c4d00}
+:root{--navy:#0a2540;--navy2:#16365c;--ink:#000;--line:#d5dbe5;--tint:#f1f4f8}
 *{box-sizing:border-box}
-body{margin:0;font:13.5px/1.5 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff;display:grid;grid-template-columns:234px 1fr;min-height:100vh}
-aside{background:var(--nav);color:#fff;position:sticky;top:0;height:100vh;overflow:auto}
-.brand{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.12)}.brand b{display:block;font-size:14px;letter-spacing:.06em}.brand span{font-size:11px;color:#a9c3d8}
-.grp{font-size:10px;font-weight:700;letter-spacing:.1em;color:#a9c3d8;padding:16px 18px 6px}
-aside a{display:block;color:#fff;text-decoration:none;font-weight:600;padding:9px 18px;border-left:3px solid transparent;cursor:pointer}
-aside a:hover{background:rgba(255,255,255,.06)}aside a.on{background:var(--nav2);border-left-color:#5fb0f0}
-aside a.sub{padding-left:34px;font-weight:500;color:#d4e3ef}
-.wrap{min-width:0}
-.top{height:50px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:8px}.top span{color:var(--mute)}
-main{padding:26px 30px 80px;max-width:1000px}
-.eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;display:inline-block;padding-bottom:5px;border-bottom:2px solid var(--pink)}
-h1{font-size:28px;margin:10px 0 2px;letter-spacing:-.01em}.lead{color:var(--mute);margin-bottom:22px}
-h2{font-size:16px;margin:0 0 12px}.sec{margin-top:30px;scroll-margin-top:20px}
-.cap{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:2px}
-.card{border:1px solid var(--line);border-radius:4px;padding:16px 18px;background:#fff}
-.fields{display:grid;grid-template-columns:2fr 2fr 1fr 1fr;gap:12px}
-label{display:block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
-select,input,textarea{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink)}
-select:focus,input:focus,textarea:focus{outline:2px solid var(--mid);border-color:var(--brand)}
-.geo{margin-top:10px;color:var(--mute)}
-.link{background:none;border:0;color:var(--brand);cursor:pointer;font:inherit;font-weight:600;padding:0;margin-top:10px}
-.methods{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.method{text-align:left;font:inherit;background:#fff;border:1px solid var(--line);border-radius:4px;padding:14px 16px;cursor:pointer;color:var(--ink);font-weight:700;font-size:14px}
-.method:hover{border-color:var(--mid)}.method.on{border-color:var(--brand);box-shadow:inset 3px 0 0 var(--brand);background:var(--soft)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-.tile{border:1px solid var(--line);border-radius:4px;padding:14px 16px}.tile b{display:block;font-size:24px;letter-spacing:-.01em}.tile.main b{color:var(--brand);font-size:28px}.tile .cap{margin:4px 0 0}
-.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--yel);color:var(--yelt);padding:3px 8px;border-radius:3px;margin-left:8px;vertical-align:middle}
-.badge.ok{background:#d8f0e0;color:#14532d}
-.bl{display:grid;grid-template-columns:130px 1fr 110px;gap:12px;align-items:center;margin:9px 0}
-.bar{position:relative;height:22px;background:var(--soft);border-radius:3px}.bar i{position:absolute;top:0;bottom:0;background:var(--mid);border-radius:3px}.bar i.pt{width:3px;background:var(--brand);border-radius:0}
+body{margin:0;font:14px/1.55 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
+button{font:inherit;cursor:pointer}.hide{display:none!important}.mute{color:#4a5a70}
+/* ---------- landing ---------- */
+#land{min-height:100vh;background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:24px}
+.bars{position:absolute;inset:auto 0 0 0;height:60%;display:flex;align-items:flex-end;justify-content:space-around;pointer-events:none}
+.bars i{width:5.5%;background:var(--navy2);border-radius:6px 6px 0 0;transform-origin:bottom;animation:grow 6s ease-in-out infinite alternate}
+@keyframes grow{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
+#land h1{position:relative;font-size:clamp(34px,6vw,56px);letter-spacing:-.03em;margin:0 0 6px;text-align:center}
+#land .lt{position:relative;color:#b9c6d8;margin-bottom:44px;text-align:center}
+.choices{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;width:min(720px,100%)}
+.choice{background:#fff;color:var(--navy);border:0;border-radius:14px;padding:30px 26px;text-align:left;transition:transform .25s,box-shadow .25s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.choice:hover,.choice:focus-visible{transform:translateY(-8px);box-shadow:0 20px 44px rgba(0,0,0,.35);outline:none}
+.choice svg{width:42px;height:42px;stroke:var(--navy);fill:none;stroke-width:1.8;margin-bottom:18px}
+.choice b{display:block;font-size:22px;letter-spacing:-.01em}.choice span{color:#4a5a70}
+.choice em{display:block;margin-top:18px;font-style:normal;font-weight:700;transition:transform .25s}.choice:hover em{transform:translateX(8px)}
+/* ---------- results ---------- */
+.nav{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 28px}.nav b{flex:1;font-size:16px;letter-spacing:.02em}
+.nav button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:6px 14px}.nav button:hover{background:#fff;color:var(--navy)}
+main{max-width:920px;margin:0 auto;padding:28px 24px 80px}
+h1.t{font-size:26px;margin:0 0 2px;color:var(--navy)}.sub{color:#4a5a70;margin-bottom:22px}
+.tiles{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:16px}.tile b{display:block;font-size:24px;color:var(--navy);letter-spacing:-.01em}.tile.main{background:var(--navy);border-color:var(--navy)}.tile.main b,.tile.main .cap{color:#fff}
+.cap{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4a5a70;margin-top:4px}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:12px}
+.bl{display:grid;grid-template-columns:110px 1fr 110px;gap:12px;align-items:center;margin:9px 0}
+.bar{position:relative;height:22px;background:var(--tint);border-radius:4px}.bar i{position:absolute;top:0;bottom:0;background:rgba(10,37,64,.25);border-radius:4px}.bar i.pt{width:3px;background:var(--navy);border-radius:0}
 .n{text-align:right;font-weight:700}
-.sl{margin:14px 0}.sl .h{display:flex;justify-content:space-between;gap:10px}.sl .v{font-weight:700;white-space:nowrap}.sl.edited .v{color:var(--brand)}
-input[type=range]{padding:0;accent-color:var(--brand)}
-details{border:1px solid var(--line);border-radius:4px;margin-top:10px;padding:0 16px}summary{cursor:pointer;font-weight:700;padding:12px 0}details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}details>*:last-child{margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-pre{background:var(--soft);border-radius:4px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px}
-.f{padding:7px 10px;border-radius:3px;background:var(--soft);margin:5px 0}.f.error{background:#fde9e7;color:#9b1c1c}.f.warn{background:var(--yel);color:var(--yelt)}
-button.s{font:inherit;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:4px;padding:7px 12px;cursor:pointer}button.s:hover{border-color:var(--brand);color:var(--brand)}
-button.go{font:inherit;border:0;background:var(--brand);color:#fff;border-radius:4px;padding:10px 18px;font-weight:700;cursor:pointer;margin-top:12px}
-.pick{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:13.5px;color:var(--ink);font-weight:400;margin:0}.pick input{width:auto}
-.hint{color:var(--mute);font-size:12px}.hide{display:none!important}
-body.embed{grid-template-columns:1fr}.embed aside,.embed .top{display:none}
-@media(max-width:800px){body{grid-template-columns:1fr}aside{position:static;height:auto}.fields,.methods,.tiles{grid-template-columns:1fr 1fr}.bl{grid-template-columns:1fr}}
+details{border:1px solid var(--line);border-radius:8px;margin-top:10px;padding:0 16px}summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--navy)}details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}details>*:last-child{margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70}
+pre{background:var(--tint);border-radius:6px;padding:10px;white-space:pre-wrap;word-break:break-word;font-size:12px}
+.f{padding:8px 12px;border-left:3px solid var(--navy);background:var(--tint);margin:6px 0}.f.error{font-weight:700}
+a{color:var(--navy);font-weight:600}
+.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:700}.btn:hover{background:var(--navy2)}.btn.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn.o:hover{background:var(--tint)}.btn[disabled]{opacity:.4;cursor:default}
+/* ---------- popup ---------- */
+#ov{position:fixed;inset:0;background:rgba(10,37,64,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.dlg{background:#fff;border-radius:14px;width:min(680px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;animation:pop .25s}
+@keyframes pop{from{transform:translateY(16px);opacity:0}}
+.prog{height:4px;background:var(--tint)}.prog i{display:block;height:100%;background:var(--navy);transition:width .3s}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4a5a70}.dh button{background:none;border:0;font-size:20px;line-height:1;color:var(--navy)}
+.db{padding:10px 22px 18px;overflow:auto;flex:1}
+.db h2{font-size:24px;color:var(--navy);margin:6px 0 4px;letter-spacing:-.01em}
+.val{font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:8px 0 2px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70;margin-bottom:4px}
+select,input[type=number],textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+select:focus,input:focus,textarea:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{display:flex;justify-content:space-between;font-size:12px;color:#4a5a70}
+.why{border-left:3px solid var(--navy);padding:2px 0 2px 14px;margin:16px 0}.why .cap{margin:0 0 2px}
+.tag{display:inline-block;border:1px solid var(--navy);color:var(--navy);border-radius:99px;padding:1px 10px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tag.solid{background:var(--navy);color:#fff}
+.df{display:flex;align-items:center;gap:10px;padding:12px 22px;border-top:1px solid var(--line);background:var(--tint)}.df .run{flex:1;font-size:12.5px;color:#4a5a70}.df .run b{color:var(--navy)}
+.link{background:none;border:0;color:var(--navy);font-weight:600;text-decoration:underline;padding:0}
+.pick{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:400;margin:0}.pick input{width:auto;accent-color:var(--navy)}
+@media(max-width:700px){.choices,.tiles,.fields{grid-template-columns:1fr}.bl{grid-template-columns:1fr}}
 </style></head>
 <body>
-<aside>
-  <div class="brand"><b>TAM SIZER</b><span>Market sizing</span></div>
-  <div class="grp">WORKFLOW</div>
-  <a data-go="s-scope" class="on">Scope</a>
-  <a data-go="s-method">Method</a>
-  <a data-go="s-est">Estimate</a>
-  <a class="sub" data-go="d-assump">Assumptions</a>
-  <a class="sub" data-go="d-calc">Calculation</a>
-  <a class="sub" data-go="d-src">Sources</a>
-  <a class="sub" data-go="d-sens">Sensitivity</a>
-  <a class="sub" data-go="d-flags">Flags</a>
-  <a class="sub" data-go="d-exp">Export</a>
-</aside>
-<div class="wrap">
-  <div class="top"><b>TAM Sizer</b><span>/</span><span id="crumb"></span></div>
-  <main>
-    <span class="eyebrow">Market sizing</span>
-    <h1>Total addressable market</h1>
-    <div class="lead" id="lead"></div>
 
-    <section class="sec" id="s-scope" style="margin-top:0">
-      <h2>Scope</h2>
-      <div class="card">
-        <div class="fields">
-          <div><label>Service</label><select id="sector"></select></div>
-          <div><label>Customer segment</label><select id="segment"></select></div>
-          <div><label>Year</label><input id="year" type="number" min="2018" max="2035"></div>
-          <div><label>Currency</label><select id="currency"></select></div>
-        </div>
-        <div class="geo" id="geo"></div>
-        <button class="link" id="typeit">Ask in words</button>
-        <div id="ask" class="hide" style="margin-top:10px">
-          <textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025"></textarea>
-          <button class="s" id="askbtn" style="margin-top:8px">Fill in</button><div class="hint" id="interp"></div>
-        </div>
-      </div>
-    </section>
+<section id="land">
+  <div class="bars" id="bars"></div>
+  <h1>TAM Sizer</h1><div class="lt">How big is the market?</div>
+  <div class="choices">
+    <button class="choice" data-m="tri">
+      <svg viewBox="0 0 48 48"><path d="M6 40 24 8l18 32z"/><path d="M15 40l9-17 9 17"/></svg>
+      <b>Triangulate</b><span>Two methods, one answer</span><em>Start →</em></button>
+    <button class="choice" data-m="ai">
+      <svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m31 31 11 11M16 21h10M21 16v10"/></svg>
+      <b>AI research</b><span>Let AI find the inputs</span><em>Start →</em></button>
+  </div>
+</section>
 
-    <section class="sec" id="s-method">
-      <h2>Method</h2>
-      <div class="methods">
-        <button class="method on" data-m="tri">Triangulate</button>
-        <button class="method" data-m="ai">AI research</button>
-      </div>
-    </section>
+<section id="res" class="hide">
+  <div class="nav"><b>TAM Sizer</b><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
+  <main><h1 class="t" id="rt"></h1><div class="sub" id="rs"></div><div id="out"></div></main>
+</section>
 
-    <section class="sec" id="s-est"><h2>Estimate</h2><div id="out"></div></section>
-  </main>
-</div>
+<div id="ov" class="hide"><div class="dlg" role="dialog" aria-modal="true">
+  <div class="prog"><i id="pb"></i></div>
+  <div class="dh"><span id="dh"></span><button id="x" aria-label="Close">×</button></div>
+  <div class="db" id="db"></div>
+  <div class="df"><div class="run" id="run"></div><button class="btn o" id="back">Back</button><button class="btn" id="next">Next</button></div>
+</div></div>
 
 <script>
 const $ = id => document.getElementById(id), P = new URLSearchParams(location.search);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const link = (u, t) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)">${esc(t || "open")}</a>` : "";
-if (P.get("embed")) document.body.classList.add("embed");
-let CAT, R, mode = "tri", overrides = {}, picked = new Set(), timer, buildKey = "", first = true;
+const link = (u, t) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || "open")}</a>` : "";
+let CAT, R, mode = "tri", overrides = {}, picked = new Set(), steps = [], step = 0, timer, scope = {};
 
 async function api(path, body) {
   const r = await fetch("api/" + path, body === undefined ? {} : {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText);
   return r;
 }
-const sec = () => CAT.sectors.find(s => s.id === $("sector").value);
-const req = () => ({sector: $("sector").value, segment: $("segment").value || null, base_year: +$("year").value || null, currency: $("currency").value, overrides});
-const fill = (el, items, sel) => { el.innerHTML = items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join(""); if (sel != null) el.value = sel; };
-const fmtv = (i, v) => i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit === "%/yr" ? (v * 100).toFixed(2) + "%/yr" : (+v.toPrecision(4)).toLocaleString() + (i.unit ? " " + i.unit : "");
+const sec = () => CAT.sectors.find(s => s.id === scope.sector);
+const req = () => ({sector: scope.sector, segment: scope.segment || null, base_year: +scope.year || null, currency: scope.currency, overrides});
+const fmtv = (i, v) => i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit === "%/yr" ? (v * 100).toFixed(2) + "%/yr" : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + "bn" : (+v.toPrecision(4)).toLocaleString("en-US")) + (i.unit ? " " + i.unit : "");
+const money = (v, k) => v == null ? "n/a" : v * k >= 1e9 ? (v * k / 1e9).toFixed(1) + "bn" : (v * k / 1e6).toFixed(1) + "m";
+const KIND = {sourced: "Sourced", derived: "Derived", assumption: "Assumption", user: "User"};
 
-function pickSector() {
-  const s = sec(); $("geo").textContent = s.geography;
-  fill($("segment"), s.segments.map(x => [x.id, x.label])); $("year").value = P.get("year") || s.default_base_year; overrides = {}; picked.clear();
-}
+/* landing animation: random bar rhythm */
+$("bars").innerHTML = Array.from({length: 14}, (_, i) => `<i style="height:${30 + (i * 37) % 70}%;animation-delay:${-(i * 0.9) % 6}s;animation-duration:${4 + (i * 7) % 5}s"></i>`).join("");
+
+/* ------------------------------------------------------------ data */
 async function run() {
-  try { R = await (await api("size", req())).json(); } catch (e) { $("out").innerHTML = `<div class="f error">${esc(e.message)}</div>`; return; }
-  const key = R.sector + "|" + R.segment; if (key !== buildKey) { buildKey = key; overrides = {}; }
-  const s = sec(), seg = s.segments.find(x => x.id === R.segment);
-  $("lead").textContent = [s.name, seg && seg.label, R.base_year].filter(Boolean).join(" · ");
-  $("crumb").textContent = s.geography + " · " + s.name;
-  paint();
+  try { R = await (await api("size", req())).json(); } catch (e) { alert(e.message); return false; }
+  if (!$("ov").classList.contains("hide")) updateRun(); else if (!$("res").classList.contains("hide")) paintRes();
+  return true;
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
 
-/* repaint keeps whichever panels the user had open */
-function paint(open) {
-  open = open || (first ? ["d-assump"] : [...document.querySelectorAll("#out details[open]")].map(d => d.id)); first = false;
-  $("out").innerHTML = mode === "tri" ? triView() : aiView();
-  open.forEach(id => { const d = $(id); if (d) d.open = true; });
-  (mode === "tri" ? wireTri : wireAI)();
+function buildSteps() {
+  const S = [{t: "scope"}], seen = new Set();
+  if (mode === "ai") return S.concat([{t: "pick"}]);
+  R.methods.forEach(m => {
+    S.push({t: "intro", m});
+    [...m.formula.matchAll(/[A-Za-z_]\w*/g)].map(x => x[0]).forEach(n => {
+      const i = R.inputs.find(x => x.name === n);
+      if (!i || seen.has(n) || i.unit === "year") return;
+      seen.add(n); S.push({t: "input", m, n});
+    });
+  });
+  return S.concat([{t: "review"}]);
 }
 
-const det = (id, title, body) => `<details id="${id}"><summary>${title}</summary>${body}</details>`;
-function triView() {
+/* ------------------------------------------------------------ popup */
+function openModal(m, at) {
+  mode = m; $("ov").classList.remove("hide"); steps = [{t: "scope"}]; step = 0;
+  if (R && at != null) { steps = buildSteps(); step = at; }
+  render();
+}
+function closeModal() { $("ov").classList.add("hide"); }
+
+function updateRun() {
+  const s = steps[step]; if (!R || !s || ["scope", "pick"].includes(s.t)) { $("run").innerHTML = ""; return; }
+  $("run").innerHTML = R.methods.map(m => `${esc(m.label.split(" ")[0])}: <b>${esc(m.display)}</b>`).join(" · ") + ` · Estimate: <b>${esc(R.tam.display.base)}</b>`;
+}
+
+function render() {
+  const s = steps[step], n = steps.length;
+  $("pb").style.width = ((step + 1) / n * 100) + "%";
+  $("dh").textContent = s.t === "scope" ? "Scope" : s.t === "pick" ? "AI research" : s.t === "review" ? "Review" : `${s.m.label.split(" - ")[0]} · step ${step} of ${n - 2}`;
+  $("back").disabled = step === 0;
+  $("next").textContent = s.t === "review" ? "See estimate" : s.t === "pick" ? "Run research" : "Next";
+  $("db").innerHTML = VIEW[s.t](s); $("db").scrollTop = 0; WIRE[s.t] && WIRE[s.t](s); updateRun();
+}
+
+const VIEW = {
+  scope() {
+    const secs = CAT.sectors, s = sec() || secs[0];
+    return `<h2>What are we sizing?</h2>
+      <div class="fields">
+        <div style="grid-column:1/-1"><label>Service</label><select id="f-sector">${secs.map(x => `<option value="${esc(x.id)}" ${x.id === s.id ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select></div>
+        <div style="grid-column:1/-1"><label>Customer segment</label><select id="f-segment">${s.segments.map(x => `<option value="${esc(x.id)}" ${x.id === scope.segment ? "selected" : ""}>${esc(x.label)}</option>`).join("")}</select></div>
+        <div><label>Base year</label><input id="f-year" type="number" min="2018" max="2035" value="${esc(scope.year || s.default_base_year)}"></div>
+        <div><label>Currency</label><select id="f-cur">${CAT.currencies.map(c => `<option ${c === (scope.currency || "USD") ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      </div>
+      <p class="mute" style="margin:12px 0 0">${esc(s.geography)}</p>
+      <div style="margin-top:14px"><button class="link" id="ask-t">Describe it in words</button>
+        <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
+        <button class="btn o" id="ask-b" style="margin-top:8px;padding:6px 14px">Fill in</button> <span class="mute" id="ask-r"></span></div></div>`;
+  },
+  intro(s) {
+    const idx = R.methods.indexOf(s.m) + 1;
+    return `<span class="tag solid">Method ${idx} of ${R.methods.length}</span><h2 style="margin-top:12px">${esc(s.m.label.split(" - ")[0])}</h2>
+      <p style="font-size:16px">${esc(s.m.explain)}</p>
+      <div class="why"><div class="cap">Formula</div><pre style="margin:6px 0 0">${esc(s.m.formula)}</pre></div>`;
+  },
+  input(s) {
+    const i = R.inputs.find(x => x.name === s.n), cur = overrides[i.name] ?? i.original, adj = i.adjustable;
+    const lo = Math.min(i.low ?? i.value, i.value), hi = Math.max(i.high ?? i.value, i.value), sp = hi - lo;
+    const edited = i.name in overrides;
+    const backing = i.kind === "assumption"
+      ? `<div class="why"><div class="cap">Why this value</div>${esc(i.rationale)}</div>
+         <div class="why"><div class="cap">Evidence</div>No public figure exists for this input. It is an analyst judgement, so it comes with a range: ${esc(fmtv(i, i.low))} to ${esc(fmtv(i, i.high))}.
+         <div style="margin-top:6px"><button class="link" id="ai-why">Ask AI to back this up</button></div><div id="ai-out"></div></div>`
+      : `<div class="why"><div class="cap">${i.kind === "sourced" ? "Source" : "How it was calculated"}</div>
+         ${i.source_url ? link(i.source_url, i.source_title) + `<div class="mute">Retrieved ${esc(i.retrieved_at)} · ${esc(i.origin)}</div>` : ""}
+         ${i.calc ? `<div style="margin-top:6px;font-size:13px">${esc(i.calc)}</div>` : ""}
+         ${i.rationale ? `<div style="margin-top:6px">${esc(i.rationale)}</div>` : ""}${i.proxy ? `<div style="margin-top:6px"><span class="tag">Proxy</span> A stand-in for a figure that is not published directly.</div>` : ""}</div>`;
+    return `<span class="tag ${i.kind === "assumption" ? "solid" : ""}">${KIND[i.kind]}</span><h2 style="margin-top:12px">${esc(i.label)}</h2>
+      <div class="val" id="v">${esc(fmtv(i, cur))}</div>
+      ${adj ? `<input type="range" id="sl" min="${lo - .5 * sp}" max="${hi + .5 * sp}" step="${sp / 200 || .001}" value="${cur}">
+        <div class="ends"><span>${esc(fmtv(i, lo))}</span><span id="ed">${edited ? "edited · " : ""}<button class="link" id="rs0">reset</button></span><span>${esc(fmtv(i, hi))}</span></div>` : `<div class="mute">Fixed: taken directly from the source.</div>`}
+      ${backing}`;
+  },
+  review() {
+    const ed = Object.keys(overrides).map(n => R.inputs.find(i => i.name === n)).filter(Boolean);
+    return `<h2>Your estimate</h2><div class="val">${esc(R.tam.display.base)}</div><div class="mute">${esc(R.tam.display.low)} to ${esc(R.tam.display.high)}</div>
+      <div class="card">${R.methods.map(m => `<div class="bl" style="grid-template-columns:1fr auto"><div>${esc(m.label.split(" - ")[0])}</div><div class="n">${esc(m.display)}</div></div>`).join("")}</div>
+      <div class="why"><div class="cap">Changed by you</div>${ed.length ? ed.map(i => `${esc(i.label)}: ${esc(fmtv(i, i.original))} → <b>${esc(fmtv(i, overrides[i.name]))}</b>`).join("<br>") : "Nothing. All values are the defaults."}</div>`;
+  },
+  pick() {
+    const sw = {}; R.methods.forEach(m => m.tornado.forEach(t => sw[t.input] = Math.max(sw[t.input] || 0, t.swing_pct || 0)));
+    const c = R.inputs.filter(i => i.adjustable).sort((a, b) => (sw[b.name] || 0) - (sw[a.name] || 0));
+    return `<h2>Which inputs should AI research?</h2>${c.map(i => `<label class="pick"><input type="checkbox" data-p="${esc(i.name)}" ${picked.has(i.name) ? "checked" : ""}><span style="flex:1">${esc(i.label)}</span><span class="mute">${esc(fmtv(i, i.original))}</span></label>`).join("")}<div id="aimsg"></div>`;
+  },
+};
+const WIRE = {
+  scope() {
+    const sync = () => { scope = {sector: $("f-sector").value, segment: $("f-segment").value, year: $("f-year").value, currency: $("f-cur").value}; };
+    $("f-sector").onchange = () => { scope.sector = $("f-sector").value; scope.segment = null; scope.year = null; overrides = {}; R = null; render(); };
+    ["f-segment", "f-year", "f-cur"].forEach(id => $(id).onchange = () => { sync(); overrides = {}; R = null; });
+    $("ask-t").onclick = () => $("ask").classList.toggle("hide");
+    $("ask-b").onclick = async () => {
+      if (!$("q").value.trim()) return;
+      const it = await (await api("interpret", {question: $("q").value})).json();
+      if (it.sector_id) { scope = {sector: it.sector_id, segment: it.segment, year: it.base_year, currency: $("f-cur").value}; overrides = {}; R = null; render(); }
+      else $("ask-r").textContent = "No matching service yet.";
+    };
+    sync();
+  },
+  input(s) {
+    const i = R.inputs.find(x => x.name === s.n), sl = $("sl");
+    if (sl) {
+      sl.oninput = () => { const v = +sl.value; if (Math.abs(v - i.original) > +sl.step / 2) overrides[i.name] = v; else delete overrides[i.name]; $("v").textContent = fmtv(i, v); later(); };
+      $("rs0").onclick = () => { delete overrides[i.name]; render(); later(); };
+    }
+    const b = $("ai-why");
+    if (b) b.onclick = async () => {
+      $("ai-out").innerHTML = '<span class="mute">Thinking…</span>';
+      const x = await (await api("explain", {...req(), sector: scope.sector, input: i.name})).json();
+      $("ai-out").innerHTML = `<div style="margin-top:6px">${esc(x.text)}</div><div class="mute" style="font-size:12px">AI-generated (${esc(x.engine)}). Not a source.</div>`;
+    };
+  },
+  pick() { $("db").querySelectorAll("[data-p]").forEach(el => el.onchange = () => el.checked ? picked.add(el.dataset.p) : picked.delete(el.dataset.p)); },
+};
+
+$("next").onclick = async () => {
+  const s = steps[step];
+  if (s.t === "scope") {
+    if (!scope.sector) scope = {sector: $("f-sector").value, segment: $("f-segment").value, year: $("f-year").value, currency: $("f-cur").value};
+    $("next").disabled = true; const ok = await run(); $("next").disabled = false; if (!ok) return;
+    steps = buildSteps();
+  } else if (s.t === "review") { closeModal(); showRes(); return; }
+  else if (s.t === "pick") { $("aimsg").innerHTML = picked.size ? `<div class="f">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; return; }
+  step = Math.min(step + 1, steps.length - 1); render();
+};
+$("back").onclick = () => { step = Math.max(step - 1, 0); render(); };
+$("x").onclick = closeModal;
+$("ov").onclick = e => { if (e.target === $("ov")) closeModal(); };
+document.onkeydown = e => { if (e.key === "Escape") closeModal(); };
+
+/* ------------------------------------------------------------ results */
+function showRes() { $("land").classList.add("hide"); $("res").classList.remove("hide"); paintRes(); }
+function paintRes() {
+  const s = sec(), seg = s.segments.find(x => x.id === R.segment), open = [...document.querySelectorAll("#out details[open]")].map(d => d.id);
+  $("rt").textContent = s.name; $("rs").textContent = [s.geography, seg && seg.label, R.base_year].filter(Boolean).join(" · ");
   const t = R.tam, ms = R.methods.filter(m => m.value != null);
   const max = Math.max(...ms.flatMap(m => [m.p10, m.p90]), t.high || 0) * 1.05 || 1, pc = v => (v / max * 100).toFixed(1) + "%";
-  const bar = (lbl, m) => `<div class="bl"><div>${lbl}</div><div class="bar"><i style="left:${pc(m.p10)};width:calc(${pc(m.p90)} - ${pc(m.p10)})"></i><i class="pt" style="left:${pc(m.value)}"></i></div><div class="n">${esc(m.display)}</div></div>`;
-  const nFlag = R.flags.filter(f => f.level === "warn" || f.level === "error").length;
-  const gapBadge = t.gap_pct == null ? "" : t.gap_pct > .25 ? '<span class="badge">Review</span>' : '<span class="badge ok">Methods agree</span>';
+  const bar = (l, m) => `<div class="bl"><div>${l}</div><div class="bar"><i style="left:${pc(m.p10)};width:calc(${pc(m.p90)} - ${pc(m.p10)})"></i><i class="pt" style="left:${pc(m.value)}"></i></div><div class="n">${esc(m.display)}</div></div>`;
   const tile = (v, c, m) => `<div class="tile ${m || ""}"><b>${esc(v)}</b><div class="cap">${c}</div></div>`;
-  const sliders = R.inputs.filter(i => i.adjustable).map(i => {
-    const lo = Math.min(i.low, i.value), hi = Math.max(i.high, i.value), sp = hi - lo, cur = overrides[i.name] ?? i.original;
-    return `<div class="sl ${i.name in overrides ? "edited" : ""}"><div class="h"><span title="${esc(i.rationale)}">${esc(i.label)}</span><span class="v">${esc(fmtv(i, cur))}</span></div>
-      <input type="range" data-n="${i.name}" min="${lo - .5 * sp}" max="${hi + .5 * sp}" step="${sp / 200 || .001}" value="${cur}"></div>`;
-  }).join("");
-  return `<div class="cap">${R.currency} · ${R.base_year}</div>
-    <div class="tiles">${tile(t.display.base, "Base TAM", "main")}${tile(t.display.low, "Low · P10")}${tile(t.display.high, "High · P90")}${tile(t.gap_pct == null ? "n/a" : Math.round(t.gap_pct * 100) + "%", "Method gap")}</div>
-    <div class="card" style="margin-top:12px"><div class="cap" style="margin-bottom:6px">Triangulation ${gapBadge}${nFlag ? `<span class="badge">${nFlag} to review</span>` : ""}</div>
-      ${bar("Top-down", ms[0])}${ms[1] ? bar("Bottom-up", ms[1]) : ""}</div>
-    ${det("d-assump", "Assumptions" + (Object.keys(overrides).length ? ' <button class="link" id="reset" style="margin:0 0 0 10px">Reset</button>' : ""), sliders)}
+  const det = (id, title, body) => `<details id="${id}"><summary>${title}</summary>${body}</details>`;
+  $("out").innerHTML = `<div class="tiles">${tile(t.display.base, "Base TAM · " + R.currency, "main")}${tile(t.display.low, "Low · P10")}${tile(t.display.high, "High · P90")}${tile(t.gap_pct == null ? "n/a" : Math.round(t.gap_pct * 100) + "%", "Method gap")}</div>
+    <div class="card">${bar("Top-down", ms[0])}${ms[1] ? bar("Bottom-up", ms[1]) : ""}</div>
     ${det("d-calc", "Calculation", R.methods.map(m => `<div class="cap">${esc(m.label.split(" - ")[0])}</div><pre>${esc(m.formula)}\n= ${esc(m.substituted)}\n= ${esc(m.display)}</pre>`).join(""))}
-    ${det("d-src", "Sources", `<table><tr><th>Input</th><th>Type</th><th>Value</th><th>Source</th><th>Date</th></tr>${R.inputs.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(R.kinds[i.kind])}${i.proxy ? " (proxy)" : ""}</td><td>${esc(i.display)}</td>
-      <td>${link(i.source_url, i.source_title.slice(0, 50)) || `<span class="hint">${esc((i.rationale || "").slice(0, 140))}</span>`}</td><td>${esc(i.retrieved_at)}</td></tr>`).join("")}</table>`)}
-    ${det("d-sens", "Sensitivity", R.methods.map(m => !m.tornado.length ? "" : `<div class="cap">${esc(m.label.split(" - ")[0])}</div>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:var(--brand)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join(""))}
+    ${det("d-src", "Sources and assumptions", `<table><tr><th>Input</th><th>Type</th><th>Value</th><th>Source</th><th>Date</th></tr>${R.inputs.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(KIND[i.kind])}${i.proxy ? " (proxy)" : ""}</td><td>${esc(i.display)}${i.name in overrides ? " *" : ""}</td>
+      <td>${link(i.source_url, i.source_title.slice(0, 50)) || `<span class="mute">${esc((i.rationale || "").slice(0, 140))}</span>`}</td><td>${esc(i.retrieved_at)}</td></tr>`).join("")}</table><div class="mute" style="margin-top:6px">* edited by you</div>`)}
+    ${det("d-sens", "Sensitivity", R.methods.map(m => !m.tornado.length ? "" : `<div class="cap">${esc(m.label.split(" - ")[0])}</div>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:var(--navy)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join(""))}
     ${det("d-flags", `Flags (${R.flags.filter(f => f.level !== "ok").length})`, R.flags.map(f => `<div class="f ${f.level}">${esc(f.msg)}</div>`).join(""))}
-    ${det("d-exp", "Export", `<button class="s" data-x="html">Summary</button> <button class="s" data-x="json">JSON</button> <button class="s" data-x="csv">CSV</button>`)}`;
-}
-function wireTri() {
-  $("out").querySelectorAll("input[type=range]").forEach(el => el.oninput = () => {
-    const i = R.inputs.find(x => x.name === el.dataset.n), v = +el.value;
-    if (Math.abs(v - i.original) > +el.step / 2) overrides[i.name] = v; else delete overrides[i.name];
-    el.closest(".sl").classList.toggle("edited", i.name in overrides); el.closest(".sl").querySelector(".v").textContent = fmtv(i, v); later();
-  });
-  const r = $("reset"); if (r) r.onclick = e => { e.preventDefault(); overrides = {}; run(); };
+    ${det("d-exp", "Export", `<button class="btn o" data-x="html">Summary</button> <button class="btn o" data-x="json">JSON</button> <button class="btn o" data-x="csv">CSV</button>`)}`;
+  open.forEach(id => { const d = $(id); if (d) d.open = true; });
   $("out").querySelectorAll("[data-x]").forEach(b => b.onclick = async () => {
     const blob = await (await api("export/" + b.dataset.x, req())).blob(), a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = `tam_${R.sector}_${R.base_year}.${b.dataset.x}`; a.click();
   });
 }
 
-function aiView() {
-  const sw = {}; R.methods.forEach(m => m.tornado.forEach(t => sw[t.input] = Math.max(sw[t.input] || 0, t.swing_pct || 0)));
-  const c = R.inputs.filter(i => i.adjustable).sort((a, b) => (sw[b.name] || 0) - (sw[a.name] || 0));
-  return `<div class="card"><div class="cap">Select inputs</div>
-    ${c.map(i => `<label class="pick"><input type="checkbox" data-p="${esc(i.name)}" ${picked.has(i.name) ? "checked" : ""}><span style="flex:1">${esc(i.label)}</span><span class="hint">${esc(fmtv(i, overrides[i.name] ?? i.original))}</span></label>`).join("")}
-    <button class="go" id="runai">Run research ${picked.size || ""}</button><div id="findings"></div></div>`;
-}
-function wireAI() {
-  $("out").querySelectorAll("[data-p]").forEach(el => el.onchange = () => { el.checked ? picked.add(el.dataset.p) : picked.delete(el.dataset.p); $("runai").textContent = `Run research ${picked.size || ""}`; });
-  $("runai").onclick = () => { $("findings").innerHTML = picked.size ? `<div class="f warn">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; };
-}
-
-/* ---- wiring ---- */
-document.querySelectorAll(".method").forEach(b => b.onclick = () => { mode = b.dataset.m; document.querySelectorAll(".method").forEach(x => x.classList.toggle("on", x === b)); if (R) paint(); });
-$("typeit").onclick = () => $("ask").classList.toggle("hide");
-$("askbtn").onclick = async () => {
-  if (!$("q").value.trim()) return;
-  const it = await (await api("interpret", {question: $("q").value})).json();
-  if (it.sector_id) { $("sector").value = it.sector_id; pickSector(); if (it.segment) $("segment").value = it.segment; if (it.base_year) $("year").value = it.base_year; run(); }
-  $("interp").innerHTML = it.sector_id ? "Filled in." : "No matching service yet.";
-  (it.notes || []).forEach(n => $("interp").insertAdjacentHTML("beforeend", `<div class="f warn">${esc(n)}</div>`));
-};
-$("sector").onchange = () => { pickSector(); run(); };
-["segment", "year", "currency"].forEach(id => $(id).onchange = () => { if (id === "segment") { overrides = {}; picked.clear(); } run(); });
-
-/* sidebar: scroll to a section; sub-items also open their panel */
-document.querySelectorAll("aside a").forEach(a => a.onclick = () => {
-  const id = a.dataset.go;
-  if (id.startsWith("d-")) {
-    if (mode !== "tri") document.querySelector("[data-m=tri]").click();
-    const d = $(id); if (d) { d.open = true; d.scrollIntoView({behavior: "smooth", block: "start"}); }
-  } else $(id).scrollIntoView({behavior: "smooth"});
-  document.querySelectorAll("aside a").forEach(x => x.classList.toggle("on", x === a));
-});
+/* ------------------------------------------------------------ nav */
+document.querySelectorAll(".choice").forEach(b => b.onclick = () => openModal(b.dataset.m));
+$("edit").onclick = () => openModal("tri", 2);
+$("home").onclick = () => { $("res").classList.add("hide"); $("land").classList.remove("hide"); };
 
 (async () => {
   CAT = await (await api("catalogue")).json();
-  fill($("sector"), CAT.sectors.map(s => [s.id, s.name]), CAT.sectors.some(s => s.id === P.get("sector")) ? P.get("sector") : null);
-  fill($("currency"), CAT.currencies.map(c => [c, c]), P.get("currency") || "USD");
-  pickSector(); if (P.get("segment")) $("segment").value = P.get("segment");
-  if (location.hash === "#ai") document.querySelector("[data-m=ai]").click();
-  run();
+  const s = CAT.sectors.find(x => x.id === P.get("sector")) || CAT.sectors[0];
+  scope = {sector: s.id, segment: P.get("segment") || s.segments[0]?.id, year: P.get("year") || s.default_base_year, currency: P.get("currency") || "USD"};
+  if (P.get("embed")) document.querySelector(".lt").classList.add("hide");
+  if (P.get("view") === "res") { await run(); showRes(); }
+  if (P.get("step")) { await run(); openModal("tri", +P.get("step")); }
 })();
 </script>
 </body></html>

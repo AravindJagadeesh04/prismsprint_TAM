@@ -40,12 +40,10 @@ One backend, one static page, three ways to use it:
 
 ## User guide (UI)
 
-1. **Ask** (optional): type a question and click *Interpret with AI*. Sector, segment and year are filled in, and
-   questions it can't size (e.g. "tea *products*" are goods, not a service) are flagged.
-2. **Choose** service category, customer segment, base year and display currency (World Bank official FX, sourced).
-3. **Adjust** any 🔴 assumption or 🟡 derived input with the sliders. TAM, range and charts update instantly.
-4. Review the tabs: Triangulation, Calculation, Sources & assumptions, Sensitivity, Flags, Export.
-5. **Export**: one-page HTML summary (print to PDF), JSON audit trail, CSV input ledger. Exports use the current slider values.
+1. **Land** on two buttons: *Triangulate* or *AI research*.
+2. **Triangulate** opens a step-by-step popup: scope, then each method as a short story. Every input is a step showing its value, its source link and date (or the rationale and range for assumptions), with a slider for anything adjustable. A running estimate sits at the bottom.
+3. **Estimate** page: base TAM, P10 to P90 range, both methods side by side, plus Calculation, Sources, Sensitivity, Flags and Export. *Edit assumptions* reopens the popup.
+4. **AI research** (UI shell; research engine is the next step).
 
 ## Architecture
 
