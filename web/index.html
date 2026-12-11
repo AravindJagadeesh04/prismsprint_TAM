@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TAM Sizer</title>
 <style>
-:root{--navy:#0a2540;--navy2:#16365c;--ink:#000;--line:#d5dbe5;--tint:#f1f4f8}
+:root{--navy:#16365c;--navy2:#24508a;--ink:#000;--line:#d5dbe5;--tint:#f1f4f8}
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.55 Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
 button{font:inherit;cursor:pointer}.hide{display:none!important}.mute{color:#4a5a70}
@@ -35,7 +35,7 @@ button{font:inherit;cursor:pointer}.hide{display:none!important}.mute{color:#4a5
 .gb h2{font-size:20px;color:var(--navy);margin:38px 0 4px}.gb .eb{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#4a5a70}
 .gf{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.gf button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 14px;color:var(--navy);font-weight:600}.gf button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ig{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.ic{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:14px 16px;background:#fff;transition:transform .2s,box-shadow .2s}.ic:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(10,37,64,.12)}
+.ic{border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:10px;padding:14px 16px;background:#fff;transition:transform .2s,box-shadow .2s}.ic:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(22,54,92,.12)}
 .ic h4{margin:0 0 2px;font-size:15px;color:var(--navy)}.ic .meta{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
 .ic .k{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70;margin-top:8px}.ic p{margin:2px 0;font-size:13.5px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.chips a{font-size:12px;border:1px solid var(--navy);border-radius:99px;padding:2px 10px;text-decoration:none;color:var(--navy);font-weight:600}.chips a:hover{background:var(--navy);color:#fff}
@@ -46,13 +46,16 @@ button{font:inherit;cursor:pointer}.hide{display:none!important}.mute{color:#4a5
 .nav{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 28px}.nav b{flex:1;font-size:16px;letter-spacing:.02em}
 .nav button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:6px 14px}.nav button:hover{background:#fff;color:var(--navy)}
 main{max-width:920px;margin:0 auto;padding:28px 24px 80px}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.rh .btn{flex:none;margin-top:4px}
+.fb{padding:10px 24px 0}.fb .pg{margin-top:0}
+@media print{@page{margin:14mm}body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.nav,#asm,#drawer,#pdf,#toast,#ov,#saved,#guide,#dlg2,#land{display:none!important}main{max-width:none;padding:0!important}details{break-inside:avoid}.card,.tile,table{break-inside:avoid}.stw{overflow:visible}}
 h1.t{font-size:26px;margin:0 0 2px;color:var(--navy)}.sub{color:#4a5a70;margin-bottom:22px}
 .tiles{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:12px}
 .tile{border:1px solid var(--line);border-radius:8px;padding:16px}.tile b{display:block;font-size:24px;color:var(--navy);letter-spacing:-.01em}.tile.main{background:var(--navy);border-color:var(--navy)}.tile.main b,.tile.main .cap{color:#fff}
 .cap{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4a5a70;margin-top:4px}
 .card{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:12px}
 .bl{display:grid;grid-template-columns:110px 1fr 110px;gap:12px;align-items:center;margin:9px 0}
-.bar{position:relative;height:22px;background:var(--tint);border-radius:4px}.bar i{position:absolute;top:0;bottom:0;background:rgba(10,37,64,.25);border-radius:4px}.bar i.pt{width:3px;background:var(--navy);border-radius:0}
+.bar{position:relative;height:22px;background:var(--tint);border-radius:4px}.bar i{position:absolute;top:0;bottom:0;background:rgba(22,54,92,.25);border-radius:4px}.bar i.pt{width:3px;background:var(--navy);border-radius:0}
 .n{text-align:right;font-weight:700}
 details{border:1px solid var(--line);border-radius:8px;margin-top:10px;padding:0 16px}summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--navy)}details[open] summary{border-bottom:1px solid var(--line);margin-bottom:10px}details>*:last-child{margin-bottom:14px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70}
@@ -61,7 +64,7 @@ pre{background:var(--tint);border-radius:6px;padding:10px;white-space:pre-wrap;w
 a{color:var(--navy);font-weight:600}
 .btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:10px 20px;font-weight:700}.btn:hover{background:var(--navy2)}.btn.o{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn.o:hover{background:var(--tint)}.btn[disabled]{opacity:.4;cursor:default}
 /* ---------- popup ---------- */
-#ov{position:fixed;inset:0;background:rgba(10,37,64,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;animation:fade .2s}
+#ov{position:fixed;inset:0;background:rgba(22,54,92,.6);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
 .dlg{background:#fff;border-radius:14px;width:min(680px,100%);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;animation:pop .25s}
 @keyframes pop{from{transform:translateY(16px);opacity:0}}
@@ -69,11 +72,18 @@ a{color:var(--navy);font-weight:600}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4a5a70}.dh button{background:none;border:0;font-size:20px;line-height:1;color:var(--navy)}
 .db{padding:10px 22px 18px;overflow:auto;flex:1}
 .db h2{font-size:24px;color:var(--navy);margin:6px 0 4px;letter-spacing:-.01em}
-.vrow{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}.vin{font:inherit;font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.02em;width:min(100%,340px);border:0;border-bottom:2px solid var(--line);border-radius:0;padding:0 0 2px;background:transparent}.vin:focus{outline:0;border-bottom-color:var(--navy)}.vunit{font-size:15px;color:#4a5a70}
+.stw{overflow-x:auto;margin:6px 0 14px}table.st{border-collapse:collapse;width:100%;font-size:13px;min-width:520px}table.st th,table.st td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}table.st th:first-child,table.st td:first-child{text-align:left;white-space:normal;min-width:130px}table.st thead th{background:#eef3fa;color:var(--navy);font-size:12px}table.st th small{display:block;font-weight:400;color:#6b7b90;font-size:11px;text-transform:none;letter-spacing:0;white-space:normal}table.st td small{display:block;color:#6b7b90;font-size:11px}table.st .cur{font-weight:700;outline:2px solid var(--navy2);outline-offset:-2px}table.st .up{background:#e8f5ec}table.st .dn{background:#fbeaea}table.st .hl{background:#eef3fa;font-weight:700}
+.mtrack{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.mpill{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:#4a5a70;font-size:13px;line-height:1.25}.mpill i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff;background:#9fb0c6}.mpill b{display:block;color:var(--navy);font-size:14px}.mpill.on{border-width:2px;background:#fff}.mpill.td.on{border-color:var(--navy2);box-shadow:0 0 0 3px #d3e2f4}.mpill.bu.on{border-color:#13838a;box-shadow:0 0 0 3px #cdeaea}.mpill.td.on i,.mpill.td.done i{background:var(--navy2)}.mpill.bu.on i,.mpill.bu.done i{background:#13838a}.mpill:not(.on):not(.done){opacity:.75}
+.msec{margin:18px 0 6px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}.msec>.mh{display:flex;align-items:center;gap:10px;padding:9px 14px;color:#fff;font-weight:700;font-size:14px}.msec.td>.mh{background:var(--navy2)}.msec.bu>.mh{background:#13838a}.msec>.mh span{font-weight:400;font-size:12.5px;opacity:.92}.msec>.mb{padding:2px 14px 10px}
+.mchip{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;border-radius:99px;padding:2px 9px;margin-right:6px;vertical-align:1px}.mchip.td{background:var(--navy2)}.mchip.bu{background:#13838a}
+.appr{margin-top:14px}.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}.seg button{font:inherit;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:9px 11px;cursor:pointer;color:var(--navy)}.seg button b{display:block;font-size:14px}.seg button span{font-size:12px;color:#4a5a70}.seg button.on{border-color:var(--navy2);background:#eaf1fa;box-shadow:0 0 0 2px #c9dcf2}.seg button:focus-visible{outline:2px solid var(--navy2);outline-offset:2px}@media(max-width:560px){.seg{grid-template-columns:1fr}}
+.qn{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4a5a70;margin-bottom:3px}
+.pg{margin-top:6px}.pg .bar{height:8px;border-radius:99px;background:#dbe6f3;overflow:hidden}.pg .bar i{display:block;height:100%;width:2%;background:linear-gradient(90deg,var(--navy2),#4c8fd6);border-radius:99px;transition:width .5s ease}.pg .pt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#4a5a70;margin-top:5px}.pg .pt b{color:var(--navy);font-variant-numeric:tabular-nums}
+.nh{font-size:12.5px;color:#4a5a70;min-height:18px;margin-top:3px}.vrow{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}.vin{font:inherit;font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.02em;width:min(100%,340px);border:0;border-bottom:2px solid var(--line);border-radius:0;padding:0 0 2px;background:transparent}.vin:focus{outline:0;border-bottom-color:var(--navy)}.vunit{font-size:15px;color:#4a5a70}
 .val{font-size:40px;font-weight:800;color:var(--navy);letter-spacing:-.02em;margin:8px 0 2px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 label{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4a5a70;margin-bottom:4px}
-select,input[type=number],textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+select,input[type=number],input.nin,textarea{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 select:focus,input:focus,textarea:focus{outline:2px solid var(--navy);border-color:var(--navy)}
 input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{display:flex;justify-content:space-between;font-size:12px;color:#4a5a70}
 .why{border-left:3px solid var(--navy);padding:2px 0 2px 14px;margin:16px 0}.why .cap{margin:0 0 2px}
@@ -82,12 +92,45 @@ input[type=range]{width:100%;accent-color:var(--navy);margin-top:6px}.ends{displ
 .df{display:flex;align-items:center;gap:10px;padding:12px 22px;border-top:1px solid var(--line);background:var(--tint)}.df .run{flex:1;font-size:12.5px;color:#4a5a70}.df .run b{color:var(--navy)}
 .link{background:none;border:0;color:var(--navy);font-weight:600;text-decoration:underline;padding:0}
 .pick{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:400;margin:0}.pick input{width:auto;accent-color:var(--navy)}
-.cb{position:relative}.cblist{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:270px;overflow:auto;z-index:5;box-shadow:0 12px 28px rgba(10,37,64,.18)}
+.cb{position:relative}.cblist{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:8px;max-height:270px;overflow:auto;z-index:5;box-shadow:0 12px 28px rgba(22,54,92,.18)}
 .opt{padding:9px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.opt:hover,.opt.act{background:var(--tint)}.opt small{color:#4a5a70;white-space:nowrap}.opt.add{font-weight:700;color:var(--navy);border-top:1px solid var(--line)}
 .num{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;font-size:10px;margin-right:6px}
 .note{border-left:3px solid var(--navy);background:var(--tint);padding:8px 12px;margin-top:12px}
 .fld{border-bottom:1px solid var(--line);padding:12px 0}.fld:last-of-type{border:0}.fh{display:flex;flex-direction:column;margin-bottom:4px}.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0}.trio.one{grid-template-columns:1fr}.trio.duo{grid-template-columns:1fr 1fr}
 input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}input[type=text]:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+
+/* ---------- in-app dialogs (Office add-in panes block alert / confirm / prompt) ---------- */
+#dlg2{position:fixed;inset:0;background:rgba(22,54,92,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+#dlg2 .box{background:#fff;border-radius:12px;padding:20px;width:min(420px,100%);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#dlg2 p{margin:0 0 12px;font-size:15px}#dlg2 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:8px;z-index:70;max-width:min(520px,92vw);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+/* ---------- narrow panes (Office task pane, phones) ---------- */
+@media(max-width:560px){.nav{flex-wrap:wrap;padding:10px 12px;gap:8px}.nav b{flex-basis:100%}.nav button{padding:5px 10px;font-size:13px}main{padding-left:14px!important;padding-right:14px!important}
+ #ov{padding:0}#ov .dlg{width:100%!important;max-height:100vh!important;height:100vh;border-radius:0}.gb{padding:18px 14px 70px}.sv{grid-template-columns:1fr}.sv .acts{grid-column:1;grid-row:auto}
+ #drawer{right:8px;bottom:66px;width:calc(100vw - 16px)}#asm{right:10px;bottom:9px;width:46px;height:46px}#ov .df{padding-right:66px}main{padding-bottom:80px!important}.tiles{grid-template-columns:1fr}}
+/* ---------- saved estimates ---------- */
+#saved{position:fixed;inset:0;background:#fff;z-index:25;overflow:auto;animation:fade .2s}
+#saved .gh{background:var(--navy);color:#fff;display:flex;align-items:center;padding:12px 28px;position:sticky;top:0}#saved .gh b{flex:1;font-size:16px}
+#saved .gh button{background:none;border:1px solid #fff;color:#fff;border-radius:6px;padding:6px 14px}#saved .gh button:hover{background:#fff;color:var(--navy)}
+.sv{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:12px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center}
+.sv b{font-size:16px;color:var(--navy)}.sv .m{color:#4a5a70;font-size:13px;grid-column:1}.sv .acts{grid-column:2;grid-row:1 / span 2;display:flex;gap:8px;flex-wrap:wrap}
+.sv .btn{padding:7px 14px;font-size:13px}.btn.danger{background:#fff;color:#8a1c1c;border:1px solid #8a1c1c}.btn.danger:hover{background:#8a1c1c;color:#fff}
+#savedst{font-size:13px;color:#b9c6d8;margin-right:4px}#savedst.err{color:#ffd2d2;font-weight:700}
+:focus-visible{outline:3px solid #f0a800;outline-offset:2px}
+/* ---------- chat ---------- */
+.chat{display:flex;flex-direction:column;height:min(470px,64vh)}
+.chat .cm{flex:1;min-height:0;overflow:auto;padding:4px 2px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:9px 12px;border-radius:12px;font-size:14px;line-height:1.45;word-break:break-word}
+.msg.bot{background:var(--tint);align-self:flex-start;border-bottom-left-radius:3px}
+.msg.me{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:3px}
+.msg .q{font-style:italic;margin:6px 0;display:block}.msg .src{font-size:12px;color:#4a5a70;display:block;margin-top:4px}
+.chat .qr{flex:none;max-height:92px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
+.chip{background:#fff;color:var(--navy);border:1px solid var(--navy);border-radius:16px;padding:6px 12px;font-size:13px;font-weight:600}.chip:hover{background:var(--navy);color:#fff}
+.chat .cin{flex:none;display:flex;gap:8px;padding-top:8px;border-top:1px solid var(--line)}.chat .cin input{flex:1}
+#asm{position:fixed;right:18px;bottom:18px;z-index:30;width:58px;height:58px;border-radius:50%;padding:0;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 8px 24px rgba(22,54,92,.45);transition:transform .2s}#asm:hover{transform:scale(1.08)}
+#drawer{position:fixed;right:18px;bottom:88px;z-index:31;width:min(400px,calc(100vw - 36px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 48px rgba(22,54,92,.35);padding:12px 14px 14px}
+#drawer .dh2{display:flex;align-items:center;margin-bottom:8px}#drawer .dh2 b{flex:1;color:var(--navy)}#drawer .dh2 button{background:none;border:0;font-size:22px;line-height:1;color:var(--navy)}
+#drawer .chat{height:min(440px,62vh)}#drawer .chat .qr{max-height:138px}
 @media(max-width:700px){.choices,.tiles,.fields{grid-template-columns:1fr}.bl{grid-template-columns:1fr}}
 </style></head>
 <body>
@@ -103,13 +146,18 @@ input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(-
       <svg viewBox="0 0 48 48"><circle cx="21" cy="21" r="13"/><path d="m31 31 11 11M16 21h10M21 16v10"/></svg>
       <b>AI research</b><span>Let AI find the inputs</span><em>Start →</em></button>
   </div>
-  <button class="glink" id="guide-b">How it works</button>
+  <button class="glink" id="guide-b">How it works</button> <button class="glink" id="saved-b">Saved estimates</button>
 </section>
 
 <section id="res" class="hide">
-  <div class="nav"><b>TAM Sizer</b><button id="guide-n">Guide</button><button id="tryai">Try AI instead</button><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
-  <main><h1 class="t" id="rt"></h1><div class="sub" id="rs"></div><div id="out"></div></main>
+  <div class="nav"><b>TAM Sizer</b><button id="offins" class="hide"></button><span id="savedst" role="status" aria-live="polite"></span><button id="rename">Rename</button><button id="savedn">Saved estimates</button><button id="guide-n">Guide</button><button id="tryai">Try AI instead</button><button id="edit">Edit assumptions</button><button id="home">Home</button></div>
+  <main><div class="rh"><div><h1 class="t" id="rt"></h1><div class="sub" id="rs"></div></div><button class="btn" id="pdf" title="Save this estimate as a PDF">Export PDF</button></div><div id="out"></div></main>
 </section>
+
+<div id="dlg2" class="hide" role="dialog" aria-modal="true" aria-labelledby="d2t"><div class="box"><p id="d2t"></p><input type="text" id="d2i" class="hide" aria-label="Value"><div class="row"><button class="btn o" id="d2c">Cancel</button><button class="btn" id="d2o">OK</button></div></div></div>
+<div id="toast" class="hide" role="alert"></div>
+
+<div id="saved" class="hide" role="dialog" aria-modal="true" aria-labelledby="sv-h"><div class="gh"><b id="sv-h">Saved estimates</b><button id="saved-x">Close</button></div><div class="gb" id="sbody"></div></div>
 
 <div id="guide" class="hide"><div class="gh"><b>Guide</b><button id="guide-x">Close</button></div><div class="gb" id="gbody"></div></div>
 
@@ -117,14 +165,20 @@ input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(-
   <div class="prog"><i id="pb"></i></div>
   <div class="dh"><span id="dh"></span><button id="x" aria-label="Close">×</button></div>
   <div class="db" id="db"></div>
+  <div class="fb hide" id="fb" role="status" aria-live="polite"><div class="pg"><div class="bar"><i></i></div><div class="pt"><span></span><b></b></div></div></div>
   <div class="df"><div class="run" id="run"></div><button class="btn o" id="back">Back</button><button class="btn" id="next">Next</button></div>
 </div></div>
+
+
+<button class="btn hide" id="asm" aria-label="Ask the methodology assistant" title="Ask the methodology assistant"><svg viewBox="0 0 48 48" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 5v6"/><circle cx="24" cy="4.5" r="2" fill="#fff"/><rect x="8" y="11" width="32" height="26" rx="8"/><path d="M4 22v8M44 22v8"/><circle cx="17" cy="23" r="3.2" fill="#fff" stroke="none"/><circle cx="31" cy="23" r="3.2" fill="#fff" stroke="none"/><path d="M17 31h14"/></svg></button>
+<div id="drawer" class="hide" role="dialog" aria-label="Methodology assistant"><div class="dh2"><b>Methodology assistant</b><button id="dx" aria-label="Close">×</button></div><div id="dchat" class="chat"></div></div>
 
 <script>
 const $ = id => document.getElementById(id), P = new URLSearchParams(location.search);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const link = (u, t) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || "open")}</a>` : "";
 let CAT, INDS, R, mode = "tri", overrides = {}, picked = new Set(), steps = [], step = 0, timer, scope = {};
+let saveId = null, saveTitle = "", findings = {}, aiCtx = "", saveTimer, quiet = false;
 const isCustom = () => scope.sector === "custom";
 
 async function api(path, body) {
@@ -133,9 +187,40 @@ async function api(path, body) {
   return r;
 }
 const sec = () => isCustom() ? {id: "custom", name: scope.custom.name, geography: scope.custom.geography, default_base_year: 2025, segments: [{id: "custom", label: scope.custom.segment}]} : CAT.sectors.find(s => s.id === scope.sector);
-const req = () => ({sector: scope.sector, segment: isCustom() ? "custom" : scope.segment || null, base_year: +scope.year || null, currency: scope.currency, overrides,
+const req = () => ({approach: scope.approach || "both", sector: scope.sector, segment: isCustom() ? "custom" : scope.segment || null, base_year: +scope.year || null, currency: scope.currency, overrides,
   ...(isCustom() ? {custom: {...scope.custom, currency: scope.currency}} : {})});
-const fmtv = (i, v) => i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit === "%/yr" ? (v * 100).toFixed(2) + "%/yr" : (Math.abs(v) >= 1e9 ? (v / 1e9).toFixed(2) + "bn" : (+v.toPrecision(4)).toLocaleString("en-US")) + (i.unit ? " " + i.unit : "");
+const fmtNum = n => isFinite(n) ? (+n.toPrecision(12)).toLocaleString("en-US", {maximumFractionDigits: 6}) : "";
+const big = v => { const a = Math.abs(v); return a >= 1e12 ? (v / 1e12).toFixed(2) + "tn" : a >= 1e9 ? (v / 1e9).toFixed(2) + "bn" : a >= 1e6 ? (v / 1e6).toFixed(2) + "m" : fmtNum(+(+v).toPrecision(4)); };
+const words = n => { const a = Math.abs(n), [d, w] = a >= 1e12 ? [1e12, "trillion"] : a >= 1e9 ? [1e9, "billion"] : a >= 1e6 ? [1e6, "million"] : a >= 1e3 ? [1e3, "thousand"] : [1, ""]; return w ? `${+(n / d).toFixed(2)} ${w}` : ""; };
+/* typed numbers: accepts 1,200,000 · 1.2m · 1.2 million · 3bn · 40k · 2 lakh · 1 crore · $5,000 · 5% */
+function parseNum(str) {
+  const t = String(str ?? "").toLowerCase().replace(/[,\s_$€£₹%]|usd|eur|gbp|inr/g, "");
+  const m = t.match(/^(-?\d*\.?\d+)(k|thousand|m|mn|mm|million|b|bn|billion|t|tn|trillion|lakhs?|crore|cr)?$/); if (!m) return NaN;
+  const mult = {k: 1e3, thousand: 1e3, m: 1e6, mn: 1e6, mm: 1e6, million: 1e6, b: 1e9, bn: 1e9, billion: 1e9, t: 1e12, tn: 1e12, trillion: 1e12, lakh: 1e5, lakhs: 1e5, crore: 1e7, cr: 1e7}[m[2] || ""] || 1;
+  return parseFloat(m[1]) * mult;
+}
+const dispS = (i, v) => isPct(i) ? String(disp(i, v)) : fmtNum(disp(i, v));
+function numHelp(el) {   // the line under a number box: spells out the scale (e.g. "= 20 billion")
+  const host = el.parentElement.classList.contains("vrow") ? el.parentElement : el;
+  let h = host.nextElementSibling; if (!h || !h.classList.contains("nh")) { h = document.createElement("div"); h.className = "nh"; h.setAttribute("aria-live", "polite"); host.after(h); }
+  const raw = el.value, n = parseNum(raw), k = el.dataset.nk;
+  if (!isFinite(n) || k === "pct" || k === "year" || !raw.trim()) { h.textContent = ""; return; }
+  const w = words(n); h.textContent = /[a-z]/i.test(raw) ? "= " + fmtNum(n) + (w ? " (" + w + ")" : "") : w ? "= " + w : "";
+}
+function numField(el, blur) {   // live thousands separators while typing; suffixes (k, m, bn) are expanded when you leave the box
+  const k = el.dataset.nk; if (k === "pct" || k === "year") return numHelp(el);
+  const raw = el.value;
+  if (/[a-z]/i.test(raw)) { if (blur) { const n = parseNum(raw); if (isFinite(n)) el.value = fmtNum(n); } return numHelp(el); }
+  const pos = el.selectionStart ?? raw.length, left = raw.slice(0, pos).replace(/[^\d.]/g, "").length;
+  let t = raw.replace(/[^\d.\-]/g, ""); const neg = t.startsWith("-"); t = t.replace(/-/g, "");
+  const [ip, ...rest] = t.split("."), out = (neg ? "-" : "") + ip.replace(/^0+(?=\d)/, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (t.includes(".") ? "." + rest.join("") : "");
+  el.value = out;
+  if (document.activeElement === el && !blur) { let c = 0, i = 0; for (; i < out.length && c < left; i++) if (/[\d.]/.test(out[i])) c++; el.setSelectionRange(i, i); }
+  numHelp(el);
+}
+$("db").addEventListener("input", e => { if (e.target.classList && e.target.classList.contains("nin")) numField(e.target, false); });
+$("db").addEventListener("focusout", e => { if (e.target.classList && e.target.classList.contains("nin")) numField(e.target, true); });
+const fmtv = (i, v) => i.unit === "year" ? String(Math.round(v)) : i.unit === "share" ? (v * 100).toFixed(1) + "%" : i.unit === "%/yr" ? (v * 100).toFixed(2) + "%/yr" : big(v) + (i.unit ? " " + i.unit : "");
 const money = (v, k) => v == null ? "n/a" : v * k >= 1e9 ? (v * k / 1e9).toFixed(1) + "bn" : (v * k / 1e6).toFixed(1) + "m";
 const isPct = i => i.unit === "share" || i.unit === "%/yr";
 const disp = (i, v) => isPct(i) ? +(v * 100).toPrecision(5) : +(+v).toPrecision(6);
@@ -147,16 +232,16 @@ $("bars").innerHTML = Array.from({length: 14}, (_, i) => `<i style="height:${30 
 
 /* ------------------------------------------------------------ data */
 async function run() {
-  try { R = await (await api("size", req())).json(); } catch (e) { alert(e.message); return false; }
+  try { R = await (await api("size", req())).json(); } catch (e) { notify(e.message); return false; }
   if (!$("ov").classList.contains("hide")) updateRun(); else if (!$("res").classList.contains("hide")) paintRes();
   return true;
 }
 const later = () => { clearTimeout(timer); timer = setTimeout(run, 150); };
 
 function buildSteps() {
-  const S = [{t: "scope"}], seen = new Set();
+  const S = [{t: "scope"}, {t: "approach"}], seen = new Set();
   if (isCustom()) S.push({t: "define"});
-  if (mode === "ai") return S.concat([{t: "pick"}]);
+  if (mode === "ai") return [{t: "pick"}];
   R.methods.forEach(m => {
     S.push({t: "intro", m});
     [...m.formula.matchAll(/[A-Za-z_]\w*/g)].map(x => x[0]).forEach(n => {
@@ -173,28 +258,49 @@ function buildSteps() {
 }
 
 /* ------------------------------------------------------------ popup */
+let aiFresh = false;
 function openModal(m, at) {
-  mode = m; $("ov").classList.remove("hide"); steps = [{t: "scope"}]; step = 0;
+  if (at == null) { saveId = null; saveTitle = ""; findings = {}; aiCtx = ""; $("savedst").textContent = ""; }
+  mode = m; $("ov").classList.remove("hide"); steps = m === "ai" ? [{t: "pick"}] : [{t: "scope"}]; step = 0;
+  if (m === "ai" && at == null) { aiFresh = true; overrides = {}; R = null; scope = {...scope, grp: null, sub: null, adding: null}; }   // AI research: the chat asks everything, from the industry onwards
   if (R && at != null) { steps = buildSteps(); step = typeof at === "number" ? at : Math.max(steps.findIndex(x => x.t === at), 0); }
   render();
 }
 function closeModal() { $("ov").classList.add("hide"); }
 
 function updateRun() {
-  const s = steps[step]; if (!R || !s || ["scope", "define", "pick"].includes(s.t)) { $("run").innerHTML = ""; return; }
+  const s = steps[step]; if (!R || !s || ["scope", "approach", "define", "pick"].includes(s.t)) { $("run").innerHTML = ""; return; }
   $("run").innerHTML = R.methods.map(m => `${esc(m.label.split(" ")[0])}: <b>${esc(m.display)}</b>`).join(" · ") + ` · TAM: <b>${esc(R.tam.display.base)}</b>` + (R.funnel ? ` · SAM: <b>${esc(R.funnel.sam.display.base)}</b> · SOM: <b>${esc(R.funnel.som.display.base)}</b>` : "");
 }
 
 function render() {
   const s = steps[step], n = steps.length;
   $("pb").style.width = ((step + 1) / n * 100) + "%";
-  const base = steps.some(x => x.t === "define") ? 1 : 0;
-  $("dh").textContent = {scope: "Scope", define: "Your inputs", pick: "AI research", review: "Review", fintro: s.stage === "sam" ? "SAM" : "SOM"}[s.t] || `${s.m.label.split(" - ")[0]} · step ${step - base} of ${n - 2 - base}`;
+  const base = 1 + (steps.some(x => x.t === "define") ? 1 : 0);
+  $("dh").textContent = {scope: "Scope", define: "Your inputs", approach: "Approach", pick: "AI research", review: "Review", fintro: s.stage === "sam" ? "SAM" : "SOM"}[s.t] || `${s.m.label.split(" - ")[0]} · step ${step - base} of ${n - 2 - base}`;
   $("back").disabled = step === 0; $("next").disabled = s.t === "scope" && !scopeReady();
-  $("next").textContent = s.t === "review" ? "See estimate" : s.t === "pick" ? "Run research" : "Next";
-  $("db").style.minHeight = ["scope", "define"].includes(s.t) ? "min(470px, 70vh)" : ""; $("db").innerHTML = VIEW[s.t](s); $("db").scrollTop = 0; WIRE[s.t] && WIRE[s.t](s); updateRun();
+  $("next").textContent = s.t === "review" ? "See estimate" : s.t === "pick" ? "See estimate" : "Next";
+  $("db").style.minHeight = ["scope", "approach", "define"].includes(s.t) ? "min(470px, 70vh)" : ""; $("db").innerHTML = VIEW[s.t](s); $("db").scrollTop = 0; WIRE[s.t] && WIRE[s.t](s); updateRun(); $("db").querySelectorAll(".nin").forEach(numHelp);
 }
 
+const MK = {top_down: ["Top-down", "td", "1"], bottom_up: ["Bottom-up", "bu", "2"]};
+const mchip = id => MK[id] ? `<span class="mchip ${MK[id][1]}">${MK[id][0]}</span>` : "";
+function mtrack(s) {   // combined mode: always show which method you are in, and how far through it
+  if (!R || R.methods.length < 2 || !s.m || !s.m.id) return "";
+  const act = R.methods.findIndex(m => m.id === s.m.id);
+  return `<div class="mtrack" aria-label="Methods">${R.methods.map((m, k) => {
+    const mine = steps.filter(x => x.t === "input" && x.m && x.m.id === m.id), pos = steps.slice(0, step + 1).filter(x => x.t === "input" && x.m && x.m.id === m.id).length;
+    const st = k < act ? "done" : k === act ? "on" : "", info = k < act ? "Done ✓" : k === act ? (s.t === "intro" ? `${mine.length} inputs` : `Input ${pos} of ${mine.length}`) : `${mine.length} inputs to come`;
+    const [lab, c] = MK[m.id] || [m.label.split(" ")[0], "td"];
+    return `<div class="mpill ${c} ${st}"><i>${k < act ? "✓" : k + 1}</i><div><b>${lab}</b>${info}</div></div>`;
+  }).join("")}</div>`;
+}
+const APPR = [["both", "Both (recommended)", "Cross-check two ways"], ["top_down", "Top-down", "From industry revenue"], ["bottom_up", "Bottom-up", "From customers × spend"]];
+const appr = () => scope.approach || "both";
+const apprNote = () => ({both: "Uses both methods and compares them, which is the most reliable when you have the information for each.",
+  top_down: "Starts from what the whole industry earns. Choose this if you have reliable industry revenue figures but little customer-level data.",
+  bottom_up: "Starts from how many customers buy and what each spends. Choose this if you know your customers and their spend but have no industry revenue figure."}[appr()]) +
+  " <b>Pick the approach based on the information you have available.</b> Using a single method gives no cross-check, so the estimate is less certain.";
 const VIEW = {
   scope() {
     const c = isCustom(), s = c ? null : CAT.sectors.find(x => x.id === scope.sector), g = scope.grp, sub = scope.sub;
@@ -221,22 +327,28 @@ const VIEW = {
         <div id="ask" class="hide"><textarea id="q" rows="2" placeholder="e.g. Annual TAM for office cleaning in the USA, 2025" style="margin-top:8px"></textarea>
         <button class="btn o" id="ask-b" style="margin-top:8px;padding:6px 14px">Fill in</button> <span class="mute" id="ask-r"></span></div></div>`;
   },
+  approach() {
+    return `<h2>Which approach do you want to use?</h2><div class="mute">Choose based on the information you have available.</div>
+      <div class="seg" role="radiogroup" aria-label="Sizing approach">${APPR.map(([v, t, d]) => `<button type="button" role="radio" class="${appr() === v ? "on" : ""}" aria-checked="${appr() === v}" data-ap="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>
+      <div class="note" id="appr-n">${apprNote()}</div>`;
+  },
   define() {
     const G = {top_down: "Top-down: what the industry earns", bottom_up: "Bottom-up: who buys, and what they spend"}, cur = scope.currency;
     const inp = scope.custom.inputs;
     const val = (f, k) => { const e = inp[f.name] || {}; if ((k === "low" || k === "high") && !(e.typed || {})[k]) return ""; const v = e[k]; return v == null || v === "" ? "" : f.kind === "pct" ? +(v * 100).toPrecision(6) : v; };
+    const nk = f => f.kind === "pct" ? "pct" : f.kind === "year" ? "year" : "num", init = (f, v) => v === "" || nk(f) !== "num" ? v : fmtNum(+v);
     const suf = f => f.kind === "pct" ? " (%)" : f.kind === "money" ? ` (${cur})` : "";
-    return `<h2>Your inputs</h2><div class="mute">For each value, say how sure you are. That sets the likely range around it. <button class="link" id="fill" style="margin:0 0 0 8px">Fill sample values</button></div>` + ["top_down", "bottom_up"].map(m => `<div class="cap" style="margin-top:18px">${G[m]}</div>` +
+    return `<h2>Your inputs</h2><div class="mute">For each value, say how sure you are. That sets the likely range around it. <button class="link" id="fill" style="margin:0 0 0 8px">Fill sample values</button></div>` + ["top_down", "bottom_up"].filter(m => appr() === "both" || appr() === m).map(m => `<div class="msec ${MK[m][1]}"><div class="mh">${appr() === "both" ? `<span style="opacity:1;font-weight:800">Part ${MK[m][2]}</span>` : ""}${G[m]}</div><div class="mb">` +
       INDS.fields.filter(f => f.method === m).map(f => `<div class="fld"><div class="fh"><b>${esc(f.label)}</b><span class="mute">${esc(f.hint)}</span></div>
-        <div class="trio ${f.kind === "year" ? "one" : "duo"}"><div><label>Value${suf(f)}</label><input type="number" step="any" data-f="${f.name}" data-k="value" value="${esc(val(f, "value"))}"></div>
+        <div class="trio ${f.kind === "year" ? "one" : "duo"}"><div><label>Value${suf(f)}</label><input type="text" inputmode="decimal" autocomplete="off" class="nin" data-nk="${nk(f)}" data-f="${f.name}" data-k="value" value="${esc(init(f, val(f, "value")))}"></div>
         ${f.kind === "year" ? "" : `<div><label>How sure are you?</label><select data-f="${f.name}" data-k="conf">${[["10", "Confident (±10%)"], ["20", "Fairly sure (±20%)"], ["40", "Rough guess (±40%)"]].map(([v, l]) => `<option value="${v}" ${v === String((inp[f.name] || {}).conf || "20") ? "selected" : ""}>${l}</option>`).join("")}</select></div>`}</div>
         ${f.kind === "year" ? "" : `<button class="link" data-rng="${f.name}" style="margin:0 0 6px">Set exact range</button>
-          <div class="trio ${val(f, "low") !== "" || val(f, "high") !== "" ? "" : "hide"}" data-rngrow="${f.name}"><div><label>Low</label><input type="number" step="any" data-f="${f.name}" data-k="low" value="${esc(val(f, "low"))}"></div><div><label>High</label><input type="number" step="any" data-f="${f.name}" data-k="high" value="${esc(val(f, "high"))}"></div></div>`}
-        <input type="text" data-f="${f.name}" data-k="basis" placeholder="Basis: paste a source link or write a note" value="${esc((inp[f.name] || {}).basis || "")}"></div>`).join("")).join("") + `<div class="f error" id="def-err" style="margin-top:8px"></div>`;
+          <div class="trio ${val(f, "low") !== "" || val(f, "high") !== "" ? "" : "hide"}" data-rngrow="${f.name}"><div><label>Low</label><input type="text" inputmode="decimal" autocomplete="off" class="nin" data-nk="${nk(f)}" data-f="${f.name}" data-k="low" value="${esc(init(f, val(f, "low")))}"></div><div><label>High</label><input type="text" inputmode="decimal" autocomplete="off" class="nin" data-nk="${nk(f)}" data-f="${f.name}" data-k="high" value="${esc(init(f, val(f, "high")))}"></div></div>`}
+        <input type="text" data-f="${f.name}" data-k="basis" placeholder="Basis: paste a source link or write a note" value="${esc((inp[f.name] || {}).basis || "")}"></div>`).join("") + `</div></div>`).join("") + `<div class="f error" id="def-err" style="margin-top:8px"></div>`;
   },
   intro(s) {
     const idx = R.methods.indexOf(s.m) + 1;
-    return `<span class="tag solid">Method ${idx} of ${R.methods.length}</span><h2 style="margin-top:12px">${esc(s.m.label.split(" - ")[0])}</h2>
+    return `${mtrack(s)}<span class="tag solid">Method ${idx} of ${R.methods.length}</span><h2 style="margin-top:12px">${esc(s.m.label.split(" - ")[0])}</h2>
       <p style="font-size:16px">${esc(s.m.explain)}</p>
       <div class="why"><div class="cap">Formula</div><pre style="margin:6px 0 0">${esc(s.m.formula)}</pre></div>`;
   },
@@ -252,8 +364,8 @@ const VIEW = {
          ${i.source_url ? link(i.source_url, i.source_title) + `<div class="mute">Retrieved ${esc(i.retrieved_at)} · ${esc(i.origin)}</div>` : ""}
          ${i.calc ? `<div style="margin-top:6px;font-size:13px">${esc(i.calc)}</div>` : ""}
          ${i.rationale ? `<div style="margin-top:6px">${esc(i.rationale)}</div>` : ""}${i.proxy ? `<div style="margin-top:6px"><span class="tag">Proxy</span> A stand-in for a figure that is not published directly.</div>` : ""}</div>`;
-    return `<span class="tag ${i.kind === "assumption" ? "solid" : ""}">${KIND[i.kind]}</span><h2 style="margin-top:12px">${esc(i.label)}</h2>
-      ${adj ? `<div class="vrow"><input type="number" step="any" class="vin" id="vi" value="${disp(i, cur)}" aria-label="${esc(i.label)}"><span class="vunit">${esc(unitOf(i))}</span></div>`
+    return `${mtrack(s)}<span class="tag ${i.kind === "assumption" ? "solid" : ""}">${KIND[i.kind]}</span><h2 style="margin-top:12px">${esc(i.label)}</h2>
+      ${adj ? `<div class="vrow"><input type="text" inputmode="decimal" autocomplete="off" class="vin nin" data-nk="${isPct(i) ? "pct" : "num"}" id="vi" value="${dispS(i, cur)}" aria-label="${esc(i.label)}"><span class="vunit">${esc(unitOf(i))}</span></div>`
         : `<div class="val" id="v">${esc(fmtv(i, cur))}</div>`}
       ${adj ? `<input type="range" id="sl" min="${lo - .5 * sp}" max="${hi + .5 * sp}" step="${sp / 200 || .001}" value="${cur}">
         <div class="ends"><span>${esc(fmtv(i, lo))}</span><span id="ed">${edited ? "edited · " : ""}<button class="link" id="rs0">reset</button></span><span>${esc(fmtv(i, hi))}</span></div>` : `<div class="mute">Fixed: taken directly from the source.</div>`}
@@ -263,27 +375,26 @@ const VIEW = {
     const F = R.funnel, sam = s.stage === "sam";
     return `<span class="tag solid">${sam ? "Step 1 of 2: narrow the market" : "Step 2 of 2: win your share"}</span>
       <h2 style="margin-top:12px">${sam ? "SAM: Serviceable available market" : "SOM: Serviceable obtainable market"}</h2>
-      <p style="font-size:16px">${sam ? "The TAM is everything that could be bought. Your SAM is the part you can actually serve, given where you operate, who your offer fits and how you reach buyers."
-        : "Your SAM is what you can serve. Your SOM is the part you can realistically win in the short to medium term, given your win rate and delivery capacity."}</p>
-      <div class="why"><div class="cap">Formula</div><pre style="margin:6px 0 0">${sam ? "SAM = TAM × places you serve × customer fit × channel reach" : "SOM = SAM × win rate × delivery capacity"}</pre></div>
+      <p style="font-size:16px">${sam ? "The TAM is everything that could be bought. Your SAM is the part you can actually serve, given where you operate, who your offer fits, which of their purchases you cover and how you reach buyers."
+        : "Your SAM is what you can serve. Your SOM is the part you can realistically win in the short to medium term, given your win rate, how far you will have ramped up by the target year, and delivery capacity."}</p>
+      <div class="why"><div class="cap">Formula</div><pre style="margin:6px 0 0">${sam ? "SAM = TAM × places you serve × customer fit × service-line coverage × channel reach" : "SOM = SAM × win rate × ramp-up × delivery capacity"}</pre></div>
       <div class="val" style="font-size:30px">${sam ? esc(R.tam.display.base) + " → " + esc(F.sam.display.base) : esc(F.sam.display.base) + " → " + esc(F.som.display.base)}</div>
       <div class="mute">${sam ? "TAM to SAM" : "SAM to SOM"} · the shares on the next screens start as placeholders. Set your own.</div>`;
   },
   review() {
     const ed = Object.keys(overrides).map(n => R.inputs.find(i => i.name === n)).filter(Boolean);
     return `<h2>Your estimate</h2><div class="val">${esc(R.tam.display.base)}</div><div class="mute">${esc(R.tam.display.low)} to ${esc(R.tam.display.high)}</div>
-      <div class="card">${R.methods.map(m => `<div class="bl" style="grid-template-columns:1fr auto"><div>${esc(m.label.split(" - ")[0])}</div><div class="n">${esc(m.display)}</div></div>`).join("")}</div>
+      <div class="card">${R.methods.map(m => `<div class="bl" style="grid-template-columns:1fr auto"><div>${mchip(m.id)}${esc(m.label.split(" - ").slice(1).join(" - ") || m.label)}</div><div class="n">${esc(m.display)}</div></div>`).join("")}</div>
       ${R.funnel ? `<div class="card"><div class="bl" style="grid-template-columns:1fr auto"><div><b>SAM</b> <span class="mute">serviceable</span></div><div class="n">${esc(R.funnel.sam.display.base)}</div></div>
         <div class="bl" style="grid-template-columns:1fr auto"><div><b>SOM</b> <span class="mute">obtainable</span></div><div class="n">${esc(R.funnel.som.display.base)}</div></div></div>` : ""}
       <div class="why"><div class="cap">Changed by you</div>${ed.length ? ed.map(i => `${esc(i.label)}: ${esc(fmtv(i, i.original))} → <b>${esc(fmtv(i, overrides[i.name]))}</b>`).join("<br>") : "Nothing. All values are the defaults."}</div>`;
   },
-  pick() {
-    const sw = {}; R.methods.forEach(m => m.tornado.forEach(t => sw[t.input] = Math.max(sw[t.input] || 0, t.swing_pct || 0)));
-    const c = R.inputs.filter(i => i.adjustable && !i.group).sort((a, b) => (sw[b.name] || 0) - (sw[a.name] || 0));
-    return `<h2>Which inputs should AI research?</h2>${c.map(i => `<label class="pick"><input type="checkbox" data-p="${esc(i.name)}" ${picked.has(i.name) ? "checked" : ""}><span style="flex:1">${esc(i.label)}</span><span class="mute">${esc(fmtv(i, i.original))}</span></label>`).join("")}<div id="aimsg"></div>`;
-  },
+  pick() { return `<div id="aichat" class="chat"></div>`; },
 };
 const WIRE = {
+  approach() {
+    document.querySelectorAll("#db [data-ap]").forEach(b => b.onclick = () => { scope.approach = b.dataset.ap; overrides = {}; R = null; document.querySelectorAll("#db [data-ap]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b); }); $("appr-n").innerHTML = apprNote(); });
+  },
   scope() {
     const reset = () => { overrides = {}; R = null; }, ready = () => { $("next").disabled = !scopeReady(); $("det").classList.toggle("hide", !scopeReady()); };
     const az = (a, b) => a.localeCompare(b), subsOf = g => INDS.industries.filter(x => x.group === g);
@@ -339,16 +450,16 @@ const WIRE = {
   define() {
     $("fill").onclick = () => {   // testing shortcut: coherent example numbers (top-down and bottom-up land within a few % of each other)
       const S = {market_revenue: 20e9, revenue_year: 2023, market_growth: 5, segment_share: 45, customers: 40000, adoption_share: 60, annual_spend: 400000};
-      for (const [k, v] of Object.entries(S)) { const el = $("db").querySelector(`[data-f="${k}"][data-k="value"]`); if (el) el.value = v; const b = $("db").querySelector(`[data-f="${k}"][data-k="basis"]`); if (b) b.value = "Sample value for testing"; }
+      for (const [k, v] of Object.entries(S)) { const el = $("db").querySelector(`[data-f="${k}"][data-k="value"]`); if (el) { el.value = v; numField(el, true); } const b = $("db").querySelector(`[data-f="${k}"][data-k="basis"]`); if (b) b.value = "Sample value for testing"; }
     };
     $("db").querySelectorAll("[data-rng]").forEach(b => b.onclick = () => $("db").querySelector(`[data-rngrow="${b.dataset.rng}"]`).classList.toggle("hide")); },
   input(s) {
     const i = R.inputs.find(x => x.name === s.n), sl = $("sl");
     if (sl) {
       const apply = v => { if (Math.abs(v - i.original) > +sl.step / 2) overrides[i.name] = v; else delete overrides[i.name]; later(); };
-      sl.oninput = () => { const v = +sl.value; $("vi").value = disp(i, v); apply(v); };
+      sl.oninput = () => { const v = +sl.value; $("vi").value = dispS(i, v); numHelp($("vi")); apply(v); };
       $("vi").oninput = () => {   // typing is allowed to go beyond the slider's ends
-        let x = parseFloat($("vi").value); if (isNaN(x)) return;
+        let x = parseNum($("vi").value); if (isNaN(x)) return;
         if (i.unit === "share") x = Math.min(Math.max(x, 0), 100);
         const v = isPct(i) ? x / 100 : x; sl.value = v; apply(v);
       };
@@ -361,26 +472,408 @@ const WIRE = {
       $("ai-out").innerHTML = `<div style="margin-top:6px">${esc(x.text)}</div><div class="mute" style="font-size:12px">AI-generated (${esc(x.engine)}). Not a source.</div>`;
     };
   },
-  pick() { $("db").querySelectorAll("[data-p]").forEach(el => el.onchange = () => el.checked ? picked.add(el.dataset.p) : picked.delete(el.dataset.p)); },
+  pick() {
+    const chat = Chat($("aichat"), {ph: "Type an answer, or ask me anything about the method…"});
+    if (aiFresh || !R) { aiFresh = false; $("next").disabled = true; startAiSetup(chat, () => { $("next").disabled = false; startAiChat(chat); }); }
+    else startAiChat(chat);
+  },
 };
 
+/* progress strip while the estimate is fetched and calculated (the server gives no stage events, so stages are indicative) */
+const FETCH_STAGES = [[0, "Fetching source data"], [30, "Resolving inputs and sources"], [55, "Running 20,000 simulations"], [78, "Building sensitivity tables"], [90, "Almost there"]];
+async function withFetch(fn) {
+  const box = $("fb"), bar = box.querySelector("i"), pt = box.querySelectorAll(".pt > *"), t0 = Date.now(); box.classList.remove("hide");
+  const tick = () => { const p = Math.min(95, 95 * (1 - Math.exp(-(Date.now() - t0) / 5000))), st = [...FETCH_STAGES].reverse().find(x => p >= x[0]); bar.style.width = p + "%"; pt[0].textContent = st[1] + "…"; pt[1].textContent = Math.round(p) + "%"; };
+  tick(); const iv = setInterval(tick, 250);
+  try { return await fn(); } finally { clearInterval(iv); bar.style.width = "100%"; pt[1].textContent = "100%"; await new Promise(r => setTimeout(r, 250)); box.classList.add("hide"); }
+}
 $("next").onclick = async () => {
   const s = steps[step];
-  if (s.t === "scope" && isCustom()) {
-    steps = [{t: "scope"}, {t: "define"}]; step = 1; render(); return;
-  }
+  if (s.t === "scope") { steps = [{t: "scope"}, {t: "approach"}]; step = 1; render(); return; }
+  if (s.t === "approach" && isCustom()) { steps = [{t: "scope"}, {t: "approach"}, {t: "define"}]; step = 2; render(); return; }
   if (s.t === "define") {
     const err = collectDefine(); if (err) { $("def-err").textContent = err; return; }
-    overrides = {}; $("next").disabled = true; $("next").textContent = "Fetching sources…"; const ok = await run(); if (!ok) { render(); return; }
-    steps = buildSteps(); step = 2; render(); return;
+    overrides = {}; $("next").disabled = true; $("back").disabled = true; $("next").textContent = "Fetching sources…"; const ok = await withFetch(run); if (!ok) { render(); return; }
+    steps = buildSteps(); step = 3; render(); return;
   }
-  if (s.t === "scope") {
-    $("next").disabled = true; $("next").textContent = "Fetching sources…"; const ok = await run(); if (!ok) { render(); return; }
+  if (s.t === "approach") {
+    $("next").disabled = true; $("back").disabled = true; $("next").textContent = "Fetching sources…"; const ok = await withFetch(run); if (!ok) { render(); return; }
     steps = buildSteps();
   } else if (s.t === "review") { closeModal(); showRes(); return; }
-  else if (s.t === "pick") { $("aimsg").innerHTML = picked.size ? `<div class="f">Research engine not connected yet.</div>` : `<div class="f">Select at least one input.</div>`; return; }
+  else if (s.t === "pick") { if (R) { closeModal(); showRes(); } return; }
   step = Math.min(step + 1, steps.length - 1); render();
 };
+
+
+/* ------------------------------------------------------------ chat */
+const fmtMsg = t => esc(t).replace(/\n/g, "<br>");
+function Chat(root, o) {
+  root.innerHTML = `<div class="cm" role="log" aria-live="polite" aria-label="Conversation"></div><div class="qr" role="group" aria-label="Suggested replies"></div><div class="cin"><input type="text" aria-label="${esc(o.ph)}" placeholder="${esc(o.ph)}" autocomplete="off"><button class="btn" aria-label="Send message">Send</button></div>`;
+  const m = root.querySelector(".cm"), q = root.querySelector(".qr"), inp = root.querySelector("input"), btn = root.querySelector("button");
+  const c = {
+    add(role, html) { const d = document.createElement("div"); d.className = "msg " + role; d.innerHTML = html; m.appendChild(d); m.scrollTop = m.scrollHeight; return d; },
+    replies(list) { q.innerHTML = ""; list.forEach(([label, fn]) => { const b = document.createElement("button"); b.className = "chip"; b.textContent = label; b.onclick = () => { q.innerHTML = ""; fn(); }; q.appendChild(b); }); m.scrollTop = m.scrollHeight; },
+    input(show) { root.querySelector(".cin").classList.toggle("hide", !show); },
+    busy(on) { inp.disabled = btn.disabled = on; if (!on) inp.focus(); },
+    onSend: o.onSend,
+  };
+  const send = () => { const t = inp.value.trim(); if (!t) return; inp.value = ""; c.add("me", esc(t)); c.onSend(t); };
+  btn.onclick = send; inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); send(); } };
+  return c;
+}
+let hist = [];
+async function askBot(chat, q, mode = "faq") {
+  /* mode "faq": instant local search over our methodology (no AI call). mode "free": Gemini, grounded in the methodology + your estimate. */
+  chat.busy(true); const th = mode === "free" ? chat.add("bot", '<span class="mute">Thinking…</span>') : null;
+  try {
+    const x = await (await api("chat", {...req(), question: q, history: hist.slice(-6), mode})).json();
+    if (th) th.remove();
+    chat.add("bot", fmtMsg(x.text) + `<span class="src">${mode === "free" ? esc(x.engine) : x.sources && x.sources.length ? "From our methodology: " + esc(x.sources.join(" · ")) : "Methodology search"}</span>`);
+    hist.push({role: "user", text: q}, {role: "assistant", text: x.text});
+  } catch (e) { if (th) th.remove(); chat.add("bot", "Sorry, the assistant could not answer: " + esc(e.message)); }
+  chat.busy(false);
+}
+/* floating assistant (Triangulate flow + results page): pick from the common questions first; once they are all used, a text box opens and uses AI */
+let drawerChat = null, asked = new Set(), customOpen = false;
+function openCustom() {
+  if (!customOpen) {
+    customOpen = true;
+    drawerChat.add("bot", "Go ahead and type your own question. This box uses AI (Gemini): your question and a short summary of your current estimate are sent to Google. It is told to answer only from our methodology and your numbers, and it flags any figure it cannot back.");
+  }
+  drawerChat.input(true); faqOffer();
+}
+async function faqOffer() {
+  let all = []; try { all = await (await api("faq?has_estimate=" + !!(R && R.tam))).json(); } catch (e) {}
+  const left = all.filter(q => !asked.has(q));
+  if (!left.length && !customOpen) { openCustom(); return; }
+  drawerChat.input(customOpen);
+  const chips = left.slice(0, 5).map(t => [t, async () => { asked.add(t); drawerChat.add("me", esc(t)); await askBot(drawerChat, t); faqOffer(); }]);
+  if (!customOpen) chips.push(["✎ Ask my own question", openCustom]);
+  drawerChat.replies(chips);
+}
+function openDrawer() {
+  $("drawer").classList.toggle("hide");
+  if ($("drawer").classList.contains("hide") || drawerChat) return;
+  drawerChat = Chat($("dchat"), {ph: "Ask your own question about the method…", onSend: t => askBot(drawerChat, t, "free")});
+  drawerChat.add("bot", "Hi. Pick a question below and I will answer instantly from our own methodology, and from your estimate once you have one. I never guess. Or choose “Ask my own question” to type one.");
+  faqOffer();
+}
+$("asm").onclick = openDrawer; $("dx").onclick = () => $("drawer").classList.add("hide");
+setInterval(() => {
+  const live = !$("ov").classList.contains("hide") || !$("res").classList.contains("hide"), ai = live && !$("ov").classList.contains("hide") && steps[step] && steps[step].t === "pick";
+  $("asm").classList.toggle("hide", !live || ai); if (!live || ai) $("drawer").classList.add("hide");
+}, 400);
+
+
+
+/* ------------------------------------------------------------ dialogs that work inside Office task panes */
+let toastT;
+function notify(msg) { const t = $("toast"); t.textContent = msg; t.classList.remove("hide"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add("hide"), 6000); }
+function askDialog(text, {input = false, value = "", ok = "OK", danger = false} = {}) {
+  return new Promise(res => {
+    const d = $("dlg2"), i = $("d2i"), o = $("d2o"), c = $("d2c"), prev = document.activeElement;
+    $("d2t").textContent = text; i.classList.toggle("hide", !input); i.value = value; o.textContent = ok; o.classList.toggle("danger", danger);
+    d.classList.remove("hide"); (input ? i : c).focus(); if (input) i.select();
+    const done = v => { d.classList.add("hide"); o.onclick = c.onclick = i.onkeydown = d.onkeydown = null; prev && prev.focus && prev.focus(); res(v); };
+    o.onclick = () => done(input ? i.value : true); c.onclick = () => done(input ? null : false);
+    i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); done(i.value); } };
+    d.onkeydown = e => { if (e.key === "Escape") { e.stopPropagation(); done(input ? null : false); } };
+  });
+}
+const uiPrompt = (t, v) => askDialog(t, {input: true, value: v});
+const uiConfirm = t => askDialog(t, {ok: "Delete", danger: true});
+
+/* ------------------------------------------------------------ Office add-in (Excel + PowerPoint task pane): opened with ?addin=1 */
+let officeHost = null;
+function subtitleOf() { const s = sec(), seg = s.segments.find(x => x.id === R.segment); return [s.geography && (s.geography.name || s.geography), seg && seg.label, R.base_year, R.currency].filter(Boolean).join(" · "); }
+function summaryRows() {
+  const t = R.tam, k = t.k || 1, F = R.funnel, r = [["TAM", t.base * k, t.low * k, t.high * k]];
+  if (F) r.push(["SAM", F.sam.base * k, F.sam.low * k, F.sam.high * k], ["SOM", F.som.base * k, F.som.low * k, F.som.high * k]);
+  return r;
+}
+async function insertExcel() {
+  const k = R.tam.k || 1, sum = summaryRows(), stamp = new Date().toISOString().slice(0, 10);
+  await Excel.run(async ctx => {
+    const sheets = ctx.workbook.worksheets; sheets.load("items/name"); await ctx.sync();
+    const used = new Set(sheets.items.map(x => x.name)); let name = "TAM Sizer", n = 2; while (used.has(name)) name = `TAM Sizer ${n++}`;
+    const ws = sheets.add(name), head = (a) => { const g = ws.getRange(a); g.format.fill.color = "#16365c"; g.format.font.color = "#ffffff"; g.format.font.bold = true; };
+    ws.getRange("A1").values = [[sec().name + ": market sizing"]]; ws.getRange("A1").format.font.size = 16; ws.getRange("A1").format.font.bold = true;
+    ws.getRange("A2").values = [[subtitleOf() + " · created " + stamp]];
+    ws.getRange("A4:D4").values = [["Metric (" + R.currency + ")", "Base", "Low (P10)", "High (P90)"]]; head("A4:D4");
+    const rng = ws.getRange(`A5:D${4 + sum.length}`); rng.values = sum; ws.getRange(`B5:D${4 + sum.length}`).numberFormat = sum.map(() => ["#,##0", "#,##0", "#,##0"]);
+    let row = 6 + sum.length;
+    ws.getRange(`A${row}:B${row}`).values = [["Method", "Value (" + R.currency + ")"]]; head(`A${row}:B${row}`);
+    const ms = R.methods.filter(m => m.value != null).map(m => [m.label, m.value * k]);
+    ws.getRange(`A${row + 1}:B${row + ms.length}`).values = ms; ws.getRange(`B${row + 1}:B${row + ms.length}`).numberFormat = ms.map(() => ["#,##0"]); row += ms.length + 2;
+    ws.getRange(`A${row}:F${row}`).values = [["Input", "Type", "Value", "Source", "Date", "Link"]]; head(`A${row}:F${row}`);
+    const ins = R.inputs.filter(i => i.value != null).map(i => [i.label + (i.name in overrides ? " (edited by you)" : ""), KIND[i.kind] || i.kind, i.display, i.source_title || (i.rationale || "").slice(0, 160), i.retrieved_at || "", i.source_url || ""]);
+    ws.getRange(`A${row + 1}:F${row + ins.length}`).values = ins; row += ins.length + 2;
+    const fnd = Object.entries(liveFindings());
+    if (fnd.length) {
+      ws.getRange(`A${row}:D${row}`).values = [["AI research applied", "Value", "Quote (verified on page)", "Source"]]; head(`A${row}:D${row}`);
+      ws.getRange(`A${row + 1}:D${row + fnd.length}`).values = fnd.map(([kk, v]) => [v.label, fmtv(R.inputs.find(i => i.name === kk) || {unit: ""}, v.value), v.quote, v.url]); row += fnd.length + 2;
+    }
+    const fl = R.flags.filter(f => f.level !== "ok");
+    if (fl.length) { ws.getRange(`A${row}`).values = [["Flags"]]; head(`A${row}:A${row}`); ws.getRange(`A${row + 1}:A${row + fl.length}`).values = fl.map(f => [f.level.toUpperCase() + ": " + f.msg]); }
+    const ch = ws.charts.add(Excel.ChartType.columnClustered, ws.getRange(`A4:B${4 + sum.length}`), Excel.ChartSeriesBy.columns);
+    ch.title.text = "TAM, SAM and SOM (" + R.currency + ")"; ch.legend.visible = false; ch.setPosition("H4", "N20");
+    ws.getRange("A:A").format.columnWidth = 330; ws.getRange("B:D").format.columnWidth = 110; ws.getRange("E:F").format.columnWidth = 220;
+    ws.activate(); await ctx.sync();
+  });
+  notify("Added a new sheet with the summary, methods, inputs with sources, and a chart.");
+}
+async function insertPowerPoint() {
+  const D = R.tam.display, F = R.funnel, ms = R.methods.filter(m => m.value != null), pts = [["TAM", D.base, D.low + " to " + D.high]];
+  if (F) pts.push(["SAM", F.sam.display.base, F.sam.display.low + " to " + F.sam.display.high], ["SOM", F.som.display.base, F.som.display.low + " to " + F.som.display.high]);
+  await PowerPoint.run(async ctx => {
+    ctx.presentation.slides.add(); await ctx.sync();
+    const sl = ctx.presentation.slides; sl.load("items"); await ctx.sync();
+    const sh = sl.items[sl.items.length - 1].shapes;
+    const tb = (text, l, t, w, h, size, bold, color) => { const x = sh.addTextBox(text, {left: l, top: t, width: w, height: h}); x.textFrame.textRange.font.size = size; x.textFrame.textRange.font.bold = !!bold; x.textFrame.textRange.font.color = color || "#16365c"; return x; };
+    tb(sec().name, 36, 22, 650, 50, 26, true);
+    tb(subtitleOf(), 36, 72, 650, 28, 13, false, "#4a5a70");
+    const w = pts.length === 3 ? 200 : 300;
+    pts.forEach(([lab, v, range], n) => {
+      const b = sh.addGeometricShape(PowerPoint.GeometricShapeType.roundRectangle, {left: 36 + n * (w + 16), top: 112, width: w, height: 120});
+      b.fill.setSolidColor(n === 0 ? "#16365c" : "#e8eef6"); b.lineFormat.visible = false;
+      b.textFrame.textRange.text = `${lab}\n${v}\n${range}`; b.textFrame.textRange.font.color = n === 0 ? "#ffffff" : "#16365c"; b.textFrame.textRange.font.size = 15;
+    });
+    tb("How we got there\n" + ms.map(m => `• ${m.label.split(" - ")[0]}: ${m.display}`).join("\n") + `\n• Base TAM is the mean of the methods; range is P10 to P90 of 20,000 simulated runs.`, 36, 250, 650, 110, 14, false);
+    const fnd = Object.values(liveFindings());
+    const src = R.inputs.filter(i => i.kind === "sourced" && i.source_title).slice(0, 3).map(i => i.source_title.split(",")[0]);
+    tb("Sources: " + [...new Set(src)].join("; ") + (fnd.length ? `; plus ${fnd.length} AI-researched figure(s) with quotes verified on the source page` : "") + `. Assumptions are labelled in the TAM Sizer report.`, 36, 400, 650, 60, 11, false, "#4a5a70");
+    await ctx.sync();
+  });
+  notify("Added a new slide with the TAM, SAM and SOM summary.");
+}
+function initOffice() {
+  if (!P.get("addin")) return;
+  const sc = document.createElement("script"); sc.src = "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
+  sc.onload = () => Office.onReady(info => {
+    officeHost = info && info.host; if (!officeHost) return;
+    document.body.classList.add("addin");
+    const label = {Excel: "Insert into Excel", PowerPoint: "Insert into PowerPoint"}[officeHost];
+    if (label) { const b = $("offins"); b.textContent = label; b.classList.remove("hide"); b.onclick = async () => { b.disabled = true; try { await (officeHost === "Excel" ? insertExcel() : insertPowerPoint()); } catch (e) { notify("Could not insert: " + (e.message || e)); } b.disabled = false; }; }
+  });
+  sc.onerror = () => notify("Office.js could not load. Check your internet connection.");
+  document.head.appendChild(sc);
+}
+initOffice();
+
+/* ------------------------------------------------------------ saved estimates: every result is saved automatically (one file each, in ./saved) */
+const setSaved = (t, err) => { $("savedst").textContent = t; $("savedst").classList.toggle("err", !!err); };
+function autosave() {
+  if (P.get("embed") || P.get("view")) return;          // embedded widgets never write to disk
+  if (quiet) { quiet = false; return; }                  // just reopened a saved estimate: nothing new to save
+  clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 700);
+}
+async function doSave() {
+  if (!R || $("res").classList.contains("hide")) return;
+  setSaved("Saving…");
+  try {
+    const m = await (await api("saves", {id: saveId, title: saveTitle, mode, scope, request: req(), findings: liveFindings(), context: aiCtx})).json();
+    saveId = m.id; saveTitle = m.title; setSaved("Saved " + new Date(m.updated).toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"})); refreshSavedCount();
+  } catch (e) { setSaved("Not saved: " + e.message, true); }
+}
+$("rename").onclick = async () => {
+  const t = await uiPrompt("Name this estimate", saveTitle); if (t == null || !t.trim()) return;
+  saveTitle = t.trim().slice(0, 140); await doSave();
+};
+async function refreshSavedCount() {
+  try { const n = (await (await api("saves")).json()).length; $("saved-b").textContent = n ? `Saved estimates (${n})` : "Saved estimates"; $("savedn").textContent = n ? `Saved estimates (${n})` : "Saved estimates"; } catch (e) {}
+}
+async function showSaved(on) {
+  $("saved").classList.toggle("hide", !on); if (!on) return;
+  const box = $("sbody"); box.innerHTML = '<p class="mute">Loading…</p>';
+  let list = []; try { list = await (await api("saves")).json(); } catch (e) { box.innerHTML = `<div class="f error">Could not load saved estimates: ${esc(e.message)}</div>`; return; }
+  const when = d => d ? new Date(d).toLocaleString([], {dateStyle: "medium", timeStyle: "short"}) : "";
+  box.innerHTML = `<h1>Saved estimates</h1><div class="lead">Every estimate you reach is saved automatically as a file in the <b>saved</b> folder of this app, with an HTML report beside it.</div>` +
+    (list.length ? list.map(m => `<div class="sv"><b>${esc(m.title)}</b>
+      <div class="m">TAM ${esc(m.tam ? m.tam.base : "n/a")}${m.sam ? " · SAM " + esc(m.sam.base) : ""}${m.som ? " · SOM " + esc(m.som.base) : ""} · saved ${esc(when(m.updated))}${m.edited ? ` · ${m.edited} input${m.edited > 1 ? "s" : ""} edited` : ""}${m.researched ? ` · ${m.researched} AI-researched` : ""}</div>
+      <div class="acts"><button class="btn" data-open="${esc(m.id)}">Open</button><a class="btn o" style="text-decoration:none;display:inline-block" href="api/saves/${esc(m.id)}/report" target="_blank" rel="noopener">Report</a><button class="btn danger" data-del="${esc(m.id)}" data-t="${esc(m.title)}">Delete</button></div></div>`).join("")
+      : '<div class="note">Nothing saved yet. Run an estimate and it will appear here.</div>');
+  box.querySelectorAll("[data-open]").forEach(b => b.onclick = () => openSaved(b.dataset.open));
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+    if (!(await uiConfirm(`Delete “${b.dataset.t}”? This removes its saved files.`))) return;
+    await fetch("api/saves/" + b.dataset.del, {method: "DELETE"}); if (b.dataset.del === saveId) { saveId = null; setSaved(""); } showSaved(true); refreshSavedCount();
+  });
+  $("saved-x").focus();
+}
+async function openSaved(id) {
+  let rec; try { rec = await (await api("saves/" + id)).json(); } catch (e) { notify("Could not open it: " + e.message); return; }
+  scope = rec.scope && Object.keys(rec.scope).length ? rec.scope : scope; overrides = rec.overrides || {}; mode = rec.mode || "tri";
+  saveId = rec.id; saveTitle = rec.title; findings = rec.findings || {}; aiCtx = rec.context || ""; quiet = true;
+  notify("Opening “" + rec.title + "”…");
+  if (!(await run())) { quiet = false; return; }
+  $("toast").classList.add("hide"); $("saved").classList.add("hide"); closeModal(); showRes(); setSaved("Opened · saved " + new Date(rec.updated).toLocaleString([], {dateStyle: "short", timeStyle: "short"}));
+}
+$("saved-b").onclick = () => showSaved(true); $("savedn").onclick = () => showSaved(true); $("saved-x").onclick = () => showSaved(false);
+refreshSavedCount();
+
+/* AI research mode: a conversation that asks one thing at a time */
+function parseVal(i, text) {
+  const n = parseNum(text); if (!isFinite(n)) return null;
+  if (isPct(i)) { const v = n / 100; return i.unit === "share" && (v < 0 || v > 1) ? null : v; }
+  return n;
+}
+/* AI research, part 1: the chat asks the scope questions one at a time (industry, subset, geography, customers, year, currency, approach) */
+async function startAiSetup(chat, done) {
+  const b = t => `<b>${esc(t)}</b>`, norm = t => t.toLowerCase().trim(), tag = t => `<span class="qn">Setup · ${t}</span>`;
+  let handler = null;
+  const isQ = t => /\?\s*$/.test(t) || /^(what|why|how|when|where|which|who|can|could|does|do|is|are|explain)\b/i.test(t);
+  chat.onSend = async t => {
+    if (isQ(t) || !handler) {      // methodology questions are answered from our own notes; no estimate exists yet
+      chat.busy(true);
+      try { const x = await (await api("chat", {question: t, history: [], mode: "faq"})).json(); chat.add("bot", fmtMsg(x.text) + `<span class="src">Methodology search</span>`); } catch (e) { chat.add("bot", "Sorry, I could not answer that: " + esc(e.message)); }
+      chat.busy(false); return;
+    }
+    handler(t.trim());
+  };
+  const give = (res, label, v) => { chat.add("me", esc(label)); handler = null; chat.replies([]); res(v); };
+  const ask = (html, chips, parse) => new Promise(res => {      // chips are quick answers; typed text goes through parse (null = not understood)
+    chat.add("bot", html);
+    chat.replies(chips.map(([l, v]) => [l, () => give(res, l, v)]));
+    handler = t => { const v = parse(t); if (v == null) { chat.add("bot", "I could not read that. Please try again."); return; } give(res, t, v); };
+  });
+  const choose = (html, items, extra) => new Promise(res => {   // items(q) -> [[label, value]] matches for what was typed
+    chat.add("bot", html);
+    const show = q => { const list = items(q); chat.replies([...list, ...extra].map(([l, v]) => [l, () => give(res, l, v)])); return list.length; };
+    show("");
+    handler = t => { const n = show(norm(t)); chat.add("bot", n ? "Here is what I found. Pick one, or type again to narrow it down." : "I could not find a match. Try other words, or choose “Not listed”."); };
+  });
+  const subsOf = g => INDS.industries.filter(x => x.group === g);
+  const pre = q => Object.entries(INDS.aliases).filter(([k]) => k.includes(q) || q.includes(k)).flatMap(([, v]) => v);
+  const hit = (x, q, p) => !q || x.title.toLowerCase().includes(q) || x.code.startsWith(q) || p.some(c => x.code.startsWith(c));
+  const OTHER = [["Not listed: add manually", "__other"]];
+
+  chat.add("bot", `Hi, I will set up your estimate by asking one question at a time, starting with the industry. Then I will look up the inputs online and check every figure against its source.`);
+  const grp = await choose(`${tag("industry")}Which ${b("industry")} are we sizing? Type a few words, for example “cleaning services” or “aviation”, and I will find matches.`, q => {
+    const p = q ? pre(q) : [], packG = new Set(Object.keys(INDS.packs).map(c => c.slice(0, 3)));
+    return Object.entries(INDS.groups).filter(([k, t]) => q ? t.toLowerCase().includes(q) || subsOf(k).some(x => hit(x, q, p)) : packG.has(k))
+      .sort((a, c) => (packG.has(c[0]) - packG.has(a[0])) || a[1].localeCompare(c[1])).slice(0, 7).map(([k, t]) => [t, k]);
+  }, OTHER);
+  scope = {...scope, adding: null}; overrides = {}; R = null;
+  const askName = prompt => ask(prompt, [], t => t.trim() ? t.trim().slice(0, 80) : null);
+  if (grp === "__other") { scope.grp = "__other"; scope.sub = null; useCustom(await askName(`${tag("industry name")}What is the industry called? For example “Drone delivery services”.`), ""); }
+  else {
+    scope.grp = grp; const n = subsOf(grp).length;
+    const sub = await choose(`${tag("subset")}Which part of ${b(INDS.groups[grp])}? ${n} subsets exist. Pick one, or type a few words to narrow the list.`, q => {
+      const p = q ? pre(q) : [];
+      return subsOf(grp).filter(x => hit(x, q, p)).sort((a, c) => (!!INDS.packs[c.code] - !!INDS.packs[a.code]) || a.title.localeCompare(c.title)).slice(0, 7)
+        .map(x => [x.title + (INDS.packs[x.code] ? " (sourced data)" : ""), x.code]);
+    }, [["Whole industry (all subsets)", "__all"], ...OTHER]);
+    scope.sub = sub;
+    if (INDS.packs[sub]) selectPack(INDS.packs[sub]);
+    else if (sub === "__all") useCustom(INDS.groups[grp], grp);
+    else if (sub === "__other") useCustom(await askName(`${tag("subset name")}What is the subset called? For example “Seat heating modules”.`), "");
+    else useCustom(INDS.industries.find(x => x.code === sub).title, sub);
+  }
+  const custom = isCustom(), sc = custom ? null : CAT.sectors.find(x => x.id === scope.sector);
+  if (custom) scope.custom.geography = await ask(`${tag("geography")}Which ${b("geography")}? Pick one or type a country or region.`, [["United States", "United States"], ["India", "India"], ["United Kingdom", "United Kingdom"], ["European Union", "European Union"]], t => t.trim().slice(0, 60) || null);
+  else chat.add("bot", `${tag("geography")}Geography: the sourced data for this industry covers ${b(sc.geography)}.`);
+  if (custom) scope.custom.segment = await ask(`${tag("customers")}Which ${b("customer segment")} are we sizing?`, SEGS.slice(0, 6).map(x => [x, x]), t => t.trim().slice(0, 60) || null);
+  else if (sc.segments.length > 1) scope.segment = await ask(`${tag("customers")}Which ${b("customer segment")}?`, sc.segments.map(x => [x.label, x.id]), t => (sc.segments.find(x => x.id === norm(t) || x.label.toLowerCase().includes(norm(t))) || {}).id || null);
+  else chat.add("bot", `${tag("customers")}Customer segment: ${b(sc.segments[0].label)}.`);
+  const y0 = +(scope.year || (sc ? sc.default_base_year : 2025));
+  scope.year = await ask(`${tag("base year")}Which ${b("base year")} should the estimate be for?`, [y0, y0 - 1, y0 - 2].map(y => [String(y), y]), t => { const n = parseInt(t, 10); return n >= 2000 && n <= 2040 ? n : null; });
+  scope.currency = await ask(`${tag("currency")}Which ${b("currency")} should I show it in?`, ["USD", "EUR", "GBP", "INR"].map(c => [c, c]), t => /^[a-z]{3}$/i.test(t.trim()) ? t.trim().toUpperCase() : null);
+  scope.approach = await ask(`${tag("approach")}Which ${b("approach")} do you want to use?<br>Choose based on the information you have available:  ${b("top-down")} if you know industry revenue, ${b("bottom-up")} if you know customer numbers and spend, or ${b("both")} to cross-check.`, APPR.map(([v, t]) => [t.replace(" (recommended)", ""), v]), t => { const n = norm(t); return n.startsWith("both") ? "both" : n.startsWith("top") ? "top_down" : n.startsWith("bottom") ? "bottom_up" : null; });
+  if (custom) {
+    chat.add("bot", `There is no sourced data pack for this, so I will ask for each figure myself. Each gets a ±20% range, and I can research them online afterwards.`);
+    const out = {};
+    for (const f of INDS.fields.filter(f => scope.approach === "both" || f.method === scope.approach)) {
+      const isP = f.kind === "pct", isY = f.kind === "year";
+      const v = await ask(`${tag(f.method === "top_down" ? "top-down input" : "bottom-up input")}${b(f.label)}<br><span class="mute">${esc(f.hint)}</span><br>Type ${isP ? "a percentage, for example 55" : isY ? "a year, for example 2023" : "a number, for example 1,200,000 or 1.2m"}.`, [], t => {
+        const n = parseNum(t); if (!isFinite(n)) return null; const x = isP ? n / 100 : n; return f.unit === "share" && (x < 0 || x > 1) ? null : x;
+      });
+      out[f.name] = {value: v, low: isY ? v : v * .8, high: isY ? v : f.unit === "share" ? Math.min(v * 1.2, 1) : v * 1.2, basis: "", conf: "20", typed: {low: false, high: false}};
+    }
+    scope.custom.inputs = out;
+  }
+  for (;;) {      // fetch the estimate, with a progress bar in the chat
+    const th = chat.add("bot", `Fetching sources and calculating.<div class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bar"><i></i></div><div class="pt"><span>Starting…</span><b>0%</b></div></div>`);
+    const bar = th.querySelector("i"), pt = th.querySelectorAll(".pt > *"), t0 = Date.now(); chat.busy(true);
+    const tick = () => { const p = Math.min(95, 95 * (1 - Math.exp(-(Date.now() - t0) / 5000))), st = [...FETCH_STAGES].reverse().find(x => p >= x[0]); bar.style.width = p + "%"; pt[0].textContent = st[1] + "…"; pt[1].textContent = Math.round(p) + "%"; };
+    tick(); const iv = setInterval(tick, 250); const ok = await run(); clearInterval(iv); chat.busy(false);
+    if (ok) { bar.style.width = "100%"; pt[0].textContent = "Done"; pt[1].textContent = "100%"; break; }
+    th.innerHTML = "I could not calculate that."; await new Promise(res => chat.replies([["Try again", () => res()]]));
+  }
+  chat.add("bot", `All set: ${b(sec().name)}, ${esc(R.base_year)}. A starting estimate of ${b(R.tam.display.base)} is in place, and now I will go through the inputs with you one by one.`);
+  done();
+}
+function startAiChat(chat) {
+  // every input of the chosen approach, one question at a time, in the same order as the step-by-step walk-through
+  const seenN = new Set(), ordered = [];
+  R.methods.forEach(m => [...m.formula.matchAll(/[A-Za-z_]\w*/g)].map(x => x[0]).forEach(n => {
+    const i = R.inputs.find(x => x.name === n); if (i && !seenN.has(n) && i.adjustable && !i.group && i.unit !== "year") { seenN.add(n); ordered.push(i); }
+  }));
+  const queue = [{t: "ctx"}, ...ordered.map(i => ({t: "res", i})), ...R.inputs.filter(i => i.group).map(i => ({t: "share", i}))];
+  const total = queue.length - 1; let qn = 0;
+  const qh = () => `<span class="qn">Question ${qn} of ${total}</span>`;
+  let pending = null, ctx = "", again = [];
+  const cur = i => fmtv(i, overrides[i.name] ?? i.original), b = t => `<b>${esc(t)}</b>`;
+  const set = async (i, v) => {
+    if (Math.abs(v - i.original) > 1e-9 * Math.max(1, Math.abs(i.original))) overrides[i.name] = v; else delete overrides[i.name];
+    chat.busy(true); await run(); chat.busy(false);
+    chat.add("bot", `Set ${b(i.label)} to ${b(fmtv(i, v))}. Your estimate is now ${b(R.tam.display.base)} (${esc(R.tam.display.low)} to ${esc(R.tam.display.high)}).`);
+  };
+  const offer = list => { again = list; chat.replies(list.map(([l, f]) => [l, () => { again = []; f(); }])); };
+  const own = (i, after) => { pending = {t: "val", i, after}; chat.add("bot", `Type your value for ${b(i.label)}${isPct(i) ? " as a percentage, for example 55" : ", for example 1,200,000 or 1.2m"}.`); offer([["Keep " + cur(i), after]]); };
+  const next = () => {
+    if (!queue.length) {
+      pending = null; chat.add("bot", `That is everything I need. Your estimate is ${b(R.tam.display.base)} (${esc(R.tam.display.low)} to ${esc(R.tam.display.high)})${R.funnel ? `, with a SAM of ${b(R.funnel.sam.display.base)} and a SOM of ${b(R.funnel.som.display.base)}` : ""}. You can still ask me how any of it works.`);
+      offer([["See estimate", () => $("next").click()]]); return;
+    }
+    const s = queue.shift(); pending = s; if (s.t !== "ctx") qn++;
+    if (s.t === "ctx") {
+      chat.add("bot", `Hi, I will size ${b(sec().name)} for you, one question at a time (${total} in all), and look up what can be found online. Every figure I find is checked against the page it came from before you decide to use it.<br><br>First: ${b("who are your target customers?")} For example “offices over 50,000 sq ft” or “mid-size hospitals”. I will use this when researching, so the figures match your customer definition.`);
+      offer([["Skip", () => { ctx = ""; next(); }]]);
+    } else if (s.t === "res") {
+      const i = s.i;
+      chat.add("bot", `${qh()}${b(i.label)}. It is currently ${b(cur(i))} (${esc(KIND[i.kind] || i.kind)}). Shall I research it online?`);
+      offer([["Research it", () => research(i)], ["Keep " + cur(i), next], ["Enter my own value", () => own(i, next)]]);
+    } else {
+      const i = s.i;
+      chat.add("bot", `${qh()}${b(i.label)}: only you know this, so no public source exists. It is set to ${b(cur(i))} as a placeholder. Type your own percentage, or keep it.`);
+      pending = {t: "val", i, after: next}; offer([["Keep " + cur(i), next]]);
+    }
+  };
+  const research = async i => {
+    chat.busy(true); const th = chat.add("bot", `Researching ${b(i.label)}. Each source is read and its quote is checked by code.<div class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2"><div class="bar"><i></i></div><div class="pt"><span>Starting…</span><b>2%</b></div></div>`);
+    const bar = th.querySelector(".bar i"), pt = th.querySelectorAll(".pt > *"), pgb = th.querySelector(".pg");
+    const show = (pct, txt) => { bar.style.width = pct + "%"; pt[0].textContent = txt; pt[1].textContent = pct + "%"; pgb.setAttribute("aria-valuenow", pct); };
+    let o; try {
+      const {job} = await (await api("research/start", {...req(), input: i.name, context: ctx})).json();
+      for (let n = 0; n < 400; n++) {                     // poll about every 1.2 s, up to ~8 minutes
+        const j = await (await api("research/" + job)).json(); show(j.pct, j.text);
+        if (j.status === "done") { o = j.result; break; }
+        await new Promise(r => setTimeout(r, 1200));
+      }
+      if (!o) o = {status: "error", message: "Research took too long. Try again."};
+    } catch (e) { o = {status: "error", message: e.message}; }
+    chat.busy(false);
+    if (o.status === "found") {
+      const p = o.proposal;
+      th.innerHTML = `I found ${b(fmtv(i, p.value))} for ${b(i.label)}:<span class="q">“${esc(p.quote)}”</span><span class="src">${link(p.url, p.title || p.url)} · retrieved ${esc(p.retrieved_at)} · quote confirmed on the page by code · AI-assisted (${esc(p.engine)})</span>`;
+      offer([["Use " + fmtv(i, p.value), async () => { await set(i, p.value); findings[i.name] = {label: i.label, value: p.value, quote: p.quote, url: p.url, title: p.title, retrieved_at: p.retrieved_at, engine: p.engine, year: p.year}; next(); }], ["Keep " + cur(i), next], ["Enter my own value", () => own(i, next)]]);
+    } else {
+      th.innerHTML = `I could not confirm a figure for ${b(i.label)}. ${esc(o.message || "No page passed the quote check.")}`;
+      offer([["Enter my own value", () => own(i, next)], ["Keep " + cur(i), next]]);
+    }
+  };
+  chat.onSend = async t => {
+    const isQ = /\?\s*$/.test(t) || /^(what|why|how|when|where|which|who|can|could|does|do|is|are|explain)\b/i.test(t);
+    if (pending && pending.t === "ctx" && !isQ) { ctx = t.slice(0, 300); aiCtx = ctx; chat.add("bot", "Got it. I will use that definition when I research."); chat.replies([]); next(); return; }
+    if (pending && pending.t === "val" && !isQ) {
+      const v = parseVal(pending.i, t);
+      if (v != null) { const {i, after} = pending; chat.replies([]); await set(i, v); after(); return; }
+      chat.add("bot", `I could not read that as a number for ${b(pending.i.label)}. Try something like ${isPct(pending.i) ? "55" : "1,200,000 or 1.2m"}, or ask me a question.`); return;
+    }
+    await askBot(chat, t); if (again.length) offer(again);
+  };
+  next();
+}
+
 const SEGS = ["All customers", "Businesses (B2B)", "Consumers (B2C)", "Education institutions", "Government", "Healthcare providers", "Large enterprises", "Small and medium businesses"];
 const YEARS = Array.from({length: 13}, (_, i) => 2018 + i);
 /* a native dropdown with a trailing "+ Add new" that reveals a text box; values not in the list are kept as added options */
@@ -428,10 +921,11 @@ function useCustom(name, code) { scope.sector = "custom"; scope.custom = {...sco
 function scopeReady() { return !!scope.grp && (scope.grp === "__other" ? !!scope.custom.name.trim() : !!scope.sub && (scope.sub !== "__other" || !!scope.custom.name.trim())); }
 function collectDefine() {
   const out = {};
-  for (const f of INDS.fields) {
+  for (const f of INDS.fields.filter(f => appr() === "both" || f.method === appr())) {
     const g = k => { const el = $("db").querySelector(`[data-f="${f.name}"][data-k="${k}"]`); return el ? el.value.trim() : ""; };
-    const num = k => { const v = g(k); return v === "" ? null : (f.kind === "pct" ? +v / 100 : +v); };
+    const num = k => { const v = g(k); if (v === "") return null; const n = parseNum(v); return f.kind === "pct" ? n / 100 : n; };
     if (g("value") === "") return `Missing: ${f.label}`;
+    if (!isFinite(num("value")) || ["low", "high"].some(k => g(k) !== "" && !isFinite(num(k)))) return `${f.label}: please enter a number, for example 1,200,000 or 1.2m`;
     if (f.unit === "share" && (num("value") < 0 || num("value") > 1)) return `${f.label} must be between 0 and 100`;
     const v = num("value"), c = +(g("conf") || 20) / 100;
     let lo = num("low"), hi = num("high");
@@ -444,11 +938,17 @@ $("back").onclick = () => { step = Math.max(step - 1, 0); render(); };
 $("x").onclick = closeModal;
 $("ov").onclick = e => { if (e.target === $("ov")) closeModal(); };
 document.onkeydown = e => {
-  if (e.key === "Escape") { closeModal(); showGuide(false); }
-  if (e.key === "Enter" && !$("ov").classList.contains("hide") && !["TEXTAREA", "BUTTON", "SELECT"].includes(e.target.tagName) && !$("next").disabled) $("next").click();
+  if (e.key === "Escape") { closeModal(); showGuide(false); showSaved(false); }
+  if (e.key === "Enter" && !$("ov").classList.contains("hide") && !e.target.closest(".chat") && !["TEXTAREA", "BUTTON", "SELECT"].includes(e.target.tagName) && !$("next").disabled) $("next").click();
 };
 
 /* ------------------------------------------------------------ results */
+$("pdf").onclick = () => {
+  const all = [...document.querySelectorAll("#out details")], was = all.map(d => d.open), old = document.title;
+  all.forEach(d => d.open = true); document.title = `TAM ${$("rt").textContent} ${R.base_year}`.replace(/[\\/:*?"<>|]+/g, " ").trim();
+  const back = () => { all.forEach((d, k) => d.open = was[k]); document.title = old; window.removeEventListener("afterprint", back); };
+  window.addEventListener("afterprint", back); window.print();
+};
 function showRes() { $("land").classList.add("hide"); $("res").classList.remove("hide"); paintRes(); }
 function funnelCard(t) {
   const F = R.funnel, rows = [["TAM", t.display.base, t.display.low, t.display.high, t.base, 100], ["SAM", F.sam.display.base, F.sam.display.low, F.sam.display.high, F.sam.base, F.sam_share * 100],
@@ -457,6 +957,25 @@ function funnelCard(t) {
     <div class="bar"><i style="left:0;width:${Math.max(pct, 1.5).toFixed(1)}%;background:var(--navy);opacity:${n === "TAM" ? .25 : n === "SAM" ? .55 : 1}"></i></div>
     <div class="n">${esc(b)}<div class="mute" style="font-weight:400;font-size:12px">${esc(lo)} – ${esc(hi)} · ${pct >= 10 ? pct.toFixed(0) : pct.toFixed(1)}%</div></div></div>`).join("")}
     <div class="mute" style="font-size:12px">SAM and SOM shares come from your own inputs. Edit them with "Edit assumptions".</div></div>`;
+}
+const liveFindings = () => Object.fromEntries(Object.entries(findings).filter(([k, v]) => k in overrides && Math.abs(overrides[k] - v.value) <= 1e-9 * Math.max(1, Math.abs(v.value))));
+function aiBlock(det) {
+  const f = Object.entries(liveFindings()); if (!f.length) return "";
+  return det("d-ai", `AI research you applied (${f.length})`, f.map(([k, v]) => `<div class="f"><b>${esc(v.label)}</b>: set to <b>${esc(fmtv(R.inputs.find(i => i.name === k) || {unit: ""}, v.value))}</b>
+    <div style="font-size:13px;margin-top:4px">“${esc(v.quote)}”</div><div class="mute" style="font-size:12px">${link(v.url, v.title || v.url)} · retrieved ${esc(v.retrieved_at)} · quote confirmed on the page by code · ${esc(v.engine || "AI-assisted")}</div></div>`).join(""));
+}
+function sensTables() {   // what-if tables: result of each method when one input (or two) is varied -20% .. +20%
+  const k = R.tam.k || 1, fm = v => big(v * k), sg = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(x * 100)) + "%";
+  const inp = n => R.inputs.find(i => i.name === n) || {unit: ""};
+  const cls = (v, base) => base ? (v > base * 1.0005 ? "up" : v < base * 0.9995 ? "dn" : "") : "";
+  return R.methods.filter(m => m.sens && m.sens.rows && m.sens.rows.length).map(m => {
+    const S = m.sens, head = S.steps.map(x => `<th>${x === 0 ? "Current" : sg(x)}</th>`).join("");
+    const rows = S.rows.map(r => `<tr><td><b>${esc(r.label)}</b></td>${r.results.map((v, c) => `<td class="${S.steps[c] === 0 ? "cur" : cls(v, m.value)}">${esc(fm(v))}<small>${esc(fmtv(inp(r.input), r.inputs[c]))}</small></td>`).join("")}</tr>`).join("");
+    const g = S.grid, grid = !g ? "" : `<div class="cap" style="margin-top:6px">Two inputs together: ${esc(g.x.label)} (across) and ${esc(g.y.label)} (down)</div>
+      <div class="stw"><table class="st"><thead><tr><th></th>${g.x.values.map((v, c) => `<th>${S.steps[c] === 0 ? "Current" : sg(S.steps[c])}<small>${esc(fmtv(inp(g.x.input), v))}</small></th>`).join("")}</tr></thead><tbody>${g.results.map((row, r) => `<tr><td class="hl">${S.steps[r] === 0 ? "Current" : sg(S.steps[r])}<small>${esc(fmtv(inp(g.y.input), g.y.values[r]))}</small></td>${row.map((v, c) => `<td class="${S.steps[r] === 0 && S.steps[c] === 0 ? "cur" : cls(v, m.value)}">${esc(fm(v))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<div class="cap" style="margin-top:14px">${mchip(m.id)}${esc(m.label.split(" - ")[0])}: what if one input changes (${esc(R.currency)})</div>
+      <div class="stw"><table class="st"><thead><tr><th>Input changed by</th>${head}</tr></thead><tbody>${rows}</tbody></table></div>${grid}`;
+  }).join("") + `<div class="mute" style="margin-bottom:12px">Each cell is that method's result when only the named input moves; everything else stays at its current value. Green is above the current result, red is below. The bars below show the plausible low and high ranges.</div>`;
 }
 function paintRes() {
   const s = sec(), seg = s.segments.find(x => x.id === R.segment), open = [...document.querySelectorAll("#out details[open]")].map(d => d.id);
@@ -467,54 +986,81 @@ function paintRes() {
   const tile = (v, c, m) => `<div class="tile ${m || ""}"><b>${esc(v)}</b><div class="cap">${c}</div></div>`;
   const det = (id, title, body) => `<details id="${id}"><summary>${title}</summary>${body}</details>`;
   $("out").innerHTML = `<div class="tiles">${tile(t.display.base, "Base TAM · " + R.currency, "main")}${tile(t.display.low, "Low · P10")}${tile(t.display.high, "High · P90")}${tile(t.gap_pct == null ? "n/a" : Math.round(t.gap_pct * 100) + "%", "Method gap")}</div>
-    <div class="card">${bar("Top-down", ms[0])}${ms[1] ? bar("Bottom-up", ms[1]) : ""}</div>
+    <div class="card"><div class="cap" style="margin-bottom:6px">${ms.length > 1 ? "The two methods compared" : "Method"}</div>${ms.map(m => bar(mchip(m.id) || "Method", m)).join("")}</div>
     ${R.funnel ? funnelCard(t) : ""}
-    ${det("d-calc", "Calculation", R.methods.map(m => `<div class="cap">${esc(m.label.split(" - ")[0])}</div><pre>${esc(m.formula)}\n= ${esc(m.substituted)}\n= ${esc(m.display)}</pre>`).join(""))}
+    ${det("d-calc", "Calculation", R.methods.map(m => `<div class="cap">${mchip(m.id)}${esc(m.label.split(" - ")[0])}</div><pre>${esc(m.formula)}\n= ${esc(m.substituted)}\n= ${esc(m.display)}</pre>`).join(""))}
     ${det("d-src", "Sources and assumptions", `<table><tr><th>Input</th><th>Type</th><th>Value</th><th>Source</th><th>Date</th></tr>${R.inputs.map(i => `<tr><td>${esc(i.label)}</td><td>${esc(KIND[i.kind])}${i.proxy ? " (proxy)" : ""}</td><td>${esc(i.display)}${i.name in overrides ? " *" : ""}</td>
       <td>${link(i.source_url, i.source_title.slice(0, 50)) || `<span class="mute">${esc((i.rationale || "").slice(0, 140))}</span>`}</td><td>${esc(i.retrieved_at)}</td></tr>`).join("")}</table><div class="mute" style="margin-top:6px">* edited by you</div>`)}
-    ${det("d-sens", "Sensitivity", R.methods.map(m => !m.tornado.length ? "" : `<div class="cap">${esc(m.label.split(" - ")[0])}</div>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:var(--navy)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join(""))}
+    ${aiBlock(det)}
+    ${det("d-sens", "Sensitivity", sensTables() + R.methods.map(m => !m.tornado.length ? "" : `<div class="cap">${esc(m.label.split(" - ")[0])}</div>` + m.tornado.map(x => `<div class="bl"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / m.tornado[0].swing * 100).toFixed(0)}%;background:var(--navy)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")).join(""))}
     ${R.funnel ? det("d-fsens", "Funnel sensitivity", `<div class="cap">SOM</div>` + R.funnel.tornado.map(x => `<div class="bl" style="grid-template-columns:270px 1fr 70px"><div>${esc(x.label)}</div><div class="bar"><i style="left:0;width:${(x.swing / R.funnel.tornado[0].swing * 100).toFixed(0)}%;background:var(--navy)"></i></div><div class="n">±${(x.swing_pct * 50).toFixed(0)}%</div></div>`).join("")) : ""}
     ${det("d-flags", `Flags (${R.flags.filter(f => f.level !== "ok").length})`, R.flags.map(f => `<div class="f ${f.level}">${esc(f.msg)}</div>`).join(""))}
-    ${det("d-exp", "Export", `<button class="btn o" data-x="html">Summary</button> <button class="btn o" data-x="json">JSON</button> <button class="btn o" data-x="csv">CSV</button>`)}`;
+`;
   open.forEach(id => { const d = $(id); if (d) d.open = true; });
-  $("out").querySelectorAll("[data-x]").forEach(b => b.onclick = async () => {
-    const blob = await (await api("export/" + b.dataset.x, req())).blob(), a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `tam_${R.sector}_${R.base_year}.${b.dataset.x}`; a.click();
-  });
+  autosave();
 }
 
 /* ------------------------------------------------------------ guide */
 const GUIDE = [
-  ["Choose a path", `<ul><li><b>Triangulate:</b> size the market top-down and bottom-up, then compare.</li><li><b>AI research:</b> AI looks up sources for the inputs you are unsure about. The screens are ready; the research engine is the next build.</li></ul>`],
+  ["Choose a path", `<ul><li><b>Triangulate:</b> you fill in the scope, choose an approach, then walk through every input yourself.</li>
+    <li><b>AI research:</b> a chat asks one question at a time, starting with the industry, then subset, geography, customers, year, currency and approach. It then goes through every input of your approach, can research each one online, and asks for the shares only you can know.</li>
+    <li>On the estimate page, <b>Try AI instead</b> opens the same chat for the market you already sized. It skips the setup questions and goes straight to the inputs.</li>
+    <li>In both paths, the robot button (bottom right) is the methodology assistant.</li></ul>`],
   ["Step 1: Scope", `<ul><li><b>Industry:</b> 96 industries, A to Z. Click to see the list or type to search. Everyday words work, for example "aviation" or "hotel".</li>
     <li><b>Subset:</b> the specific lines inside that industry. "Whole industry" covers all of them.</li>
     <li><b>Details:</b> geography (all countries and regions), customer segment, base year and currency. Every dropdown ends with <b>+ Add new</b>.</li>
     <li><b>Not listed: add manually</b> is at the end of both lists.</li>
     <li>Industries tagged <b>sourced data</b> use public datasets. For all others you enter the inputs yourself. Adding a new geography or segment to a sourced industry also switches to your own inputs, because the data only covers the United States.</li>
     <li><b>Describe it in words</b> lets AI read a plain question and fill this step in.</li></ul>`],
-  ["Step 2: Your inputs", `<ul><li>Seven numbers for industries without a data pack. They are all described in the <a href="#il" id="to-il">Input library</a> below.</li>
+  ["Step 2: Approach", `<p>Right after the scope you choose how to size the market. <b>Choose based on the information you have available.</b></p>
+    <ul><li><b>Both (recommended):</b> top-down and bottom-up, compared. The estimate is their average and the tool flags a gap above 25%.</li>
+    <li><b>Top-down:</b> start from what the industry earns. Best when you have reliable industry revenue but little customer data.</li>
+    <li><b>Bottom-up:</b> start from how many customers buy and what each spends. Best when you know your customers but have no industry revenue figure.</li>
+    <li>A single method means no cross-check, so the tool says so. Only the inputs of the chosen method are asked for.</li></ul>`],
+  ["Step 3: Your inputs (manual industries)", `<ul><li>Up to seven numbers, grouped into <b>Part 1 Top-down</b> and <b>Part 2 Bottom-up</b> cards. With a single approach you only see its card. They are all described in the <a href="#il" id="to-il">Input library</a> below.</li>
     <li>For each one, say <b>how sure you are</b>: Confident (±10%), Fairly sure (±20%) or Rough guess (±40%). That sets the likely range. <b>Set exact range</b> lets you type a low and a high instead.</li>
-    <li>Add a <b>basis</b>: paste a source link or write a note. It appears in the Sources table.</li></ul>`],
-  ["Step 3: The story, one input at a time", `<p>Each method opens with a short explanation and its formula. Then every input gets its own screen showing its value, why it was chosen, and its evidence. Type the value or drag the slider, and the running totals at the bottom update.</p>
+    <li>Add a <b>basis</b>: paste a source link or write a note. It appears in the Sources table.</li>
+    <li><b>Typing numbers:</b> thousands separators appear as you type. You can write <code>1.2m</code>, <code>20bn</code>, <code>40k</code>, <code>2 lakh</code>, <code>1 crore</code> or <code>$5,000</code>. A small line under the box spells it out, for example "= 20 billion". Percentages are typed as plain numbers, for example 55.</li></ul>`],
+  ["Step 4: The story, one input at a time", `<p>Each method opens with a short explanation and its formula. Then every input gets its own screen showing its value, why it was chosen, and its evidence. Type the value or drag the slider, and the running totals at the bottom update.</p>
+    <ul><li>When you run both methods, a tracker at the top shows which one you are in (blue for top-down, teal for bottom-up) and how many inputs are left in it.</li>
+    <li>When you press Next, a progress bar shows while sources are fetched and the estimate is calculated.</li></ul>
     <dl><dt>Sourced</dt><dd>Read directly from a public dataset. You see the link, the date retrieved and whether it was live or from the saved snapshot. These are fixed.</dd>
     <dt>Derived</dt><dd>Calculated in code from sourced data. The calculation is shown.</dd>
     <dt>Assumption</dt><dd>A judgement with a range. The reason is shown, and "Ask AI to back this up" adds an AI explanation, clearly labelled as not a source.</dd>
     <dt>Proxy</dt><dd>A stand-in used when the exact figure is not published.</dd></dl>`],
-  ["How the numbers are built", `<ul><li><b>Top-down:</b> what the industry earns, grown to the base year, times your customers' share.</li>
-    <li><b>Bottom-up:</b> number of customers × share that buy externally × their spend.</li>
-    <li><b>Base TAM</b> is the average of the two methods. If they differ by more than 25% the tool flags it, because two independent routes that agree make the number more trustworthy.</li>
+  ["Step 5: The funnel (SAM and SOM)", `<p>After the TAM methods, two short chapters narrow the market. Every share is yours, so each starts as a marked placeholder and a flag stays on until you edit it.</p>
+    <ul><li><b>SAM</b> = TAM × places you can serve × customer types your offer fits × service-line coverage × channel reach.</li>
+    <li><b>SOM</b> = SAM × win rate × ramp-up (how far you will have reached your steady win rate by the target year) × delivery capacity.</li></ul>`],
+  ["AI research in detail", `<ul><li>The chat asks <b>one question at a time</b>. First the setup (industry to approach; for a manual industry also each figure, which you type as a number). Then who your target customers are, so figures match your customer definition.</li>
+    <li>For each input it offers <b>Research it</b>, <b>Keep</b> the current value, or <b>Enter my own value</b>. You can type <code>1.2m</code> style numbers there too.</li>
+    <li>Research shows a <b>progress bar</b> with the source being read. A figure is kept only if the quote is found on the page and contains the number. That check is done by code, not by the AI. You see the quote, link and date, and applied figures are saved with the estimate and listed on the estimate page.</li>
+    <li>If nothing passes the check, you are told so and can enter your own value. Nothing unverified reaches the estimate.</li>
+    <li>You can ask a methodology question at any point and the question you were on stays open.</li></ul>`],
+  ["The methodology assistant (robot button)", `<ul><li>Opens a panel with common questions to pick from. Answers come instantly from our own methodology notes and your current estimate. No AI call is made.</li>
+    <li>Once you want something else, <b>Ask my own question</b> opens a text box that uses AI (Gemini). It is told to answer only from the methodology and your numbers, and any figure it cannot back is flagged. Your question and a short summary of the estimate are sent to Google when you use it.</li>
+    <li>It explains the method. It never gives a market size.</li></ul>`],
+  ["How the numbers are built", `<ul><li><b>Top-down:</b> what the industry earns, grown to the base year, times your customers' share. "Industry revenue" means what the <b>providers</b> of the service take in, not the revenue of their customers.</li>
+    <li><b>Bottom-up:</b> number of customers × share that buy externally × their spend. Spend means <b>external</b> spend only, not in-house cost, and the customer definition must match the top-down share.</li>
+    <li><b>Base TAM</b> is the average of the two methods (or the single method you chose). If two methods differ by more than 25% the tool flags it, because two independent routes that agree make the number more trustworthy.</li>
     <li><b>Low and High (P10 and P90)</b> come from 20,000 simulated runs in which every uncertain input is picked at random within its range. 80% of runs fall between them. The seed is fixed, so the result is repeatable.</li>
-    <li><b>SAM</b> = TAM × places you can serve × customer types your offer fits × customers your channels can reach. <b>SOM</b> = SAM × win rate × delivery capacity. These shares are yours, so they start as marked placeholders.</li>
     <li>All arithmetic is plain code. AI never calculates anything.</li></ul>`],
-  ["Reading the estimate page", `<ul><li><b>Tiles:</b> base TAM, low, high, and the gap between the two methods. <b>Method bars</b> and the <b>Market funnel</b> show each value with its range.</li>
+  ["Reading the estimate page", `<ul><li><b>Tiles:</b> base TAM, low, high, and the gap between the two methods (n/a for a single method). <b>The methods compared</b> and the <b>Market funnel</b> show each value with its range.</li>
     <li><b>Calculation:</b> each formula, then the same formula with your numbers filled in.</li>
     <li><b>Sources and assumptions:</b> every input with its type, value, source link and date.</li>
-    <li><b>Sensitivity:</b> which input moves the answer most, so you know what to firm up first.</li>
-    <li><b>Flags:</b> missing data, proxies, use of the saved snapshot, and anything unusual.</li>
-    <li><b>Export:</b> a one-page summary (print it to PDF), a JSON audit trail and a CSV of the inputs.</li>
-    <li><b>Edit assumptions</b> reopens the story. <b>Try AI instead</b> switches path.</li></ul>`],
+    <li><b>AI research you applied:</b> each researched figure with its verified quote, link and date.</li>
+    <li><b>Sensitivity:</b> <b>what-if tables</b> show each method's result when one input moves from −20% to +20% (green is above the current result, red below), plus a two-way grid for the two most influential inputs. The bars underneath show the plausible low and high range of each input. Firm up the top ones first.</li>
+    <li><b>Flags:</b> missing data, proxies, use of the saved snapshot, single-method estimates, placeholder shares, and anything unusual.</li>
+    <li><b>Export PDF</b> (button beside the title) opens the print dialog with every section expanded. Choose "Save as PDF".</li>
+    <li><b>Edit assumptions</b> reopens the story. <b>Try AI instead</b> opens the AI research chat.</li></ul>`],
+  ["Saved estimates", `<ul><li>Every estimate you reach is <b>saved automatically</b> as a file in the app's <code>saved</code> folder, with an HTML report beside it. Edits you make later update the same file.</li>
+    <li><b>Rename</b> gives it a name you will recognise. <b>Saved estimates</b> lists them all.</li>
+    <li><b>Open</b> restores the scope, approach, inputs and AI research exactly. <b>Report</b> shows the saved report. <b>Delete</b> removes its files after you confirm.</li></ul>`],
+  ["Excel and PowerPoint", `<p>When the app runs as an Office add-in, a button on the estimate page adds the result to the file you have open.</p>
+    <ul><li><b>Excel:</b> a new sheet with the summary, methods, inputs with sources and a chart.</li>
+    <li><b>PowerPoint:</b> a new slide with the TAM, SAM and SOM summary.</li>
+    <li>The README explains how to set up the add-in and how to share the app.</li></ul>`],
   ["Testing shortcuts", `<ul><li><b>Fill sample</b> (top right of the first step) picks an industry, geography, segment, year and currency for you.</li>
-    <li><b>Fill sample values</b> (inputs step) fills all seven numbers with a coherent example.</li>
+    <li><b>Fill sample values</b> (inputs step) fills all the numbers with a coherent example.</li>
     <li>To try the sourced path instead, search "janitor" and choose Janitorial Services.</li></ul>`],
 ];
 const SITES = {
@@ -556,10 +1102,14 @@ const INPUTS = [
     how: "Map your coverage against where demand is. Regional counts of customers or revenue show how demand splits by state, province or country.", s: S("cbp", "eu", "statcan", "abss"), tip: "Start from your real coverage, not from where you hope to be."},
   {g: "fn", n: "Customer types your offer fits", u: "% of the TAM", t: "Your own figure", what: "The share of buyers whose size, industry and needs match what you offer, which is your ideal customer profile.",
     how: "Write your ideal customer profile, then count how many buyers match it using size and industry counts. Your own customer list shows the pattern.", s: S("cbp", "susb", "eu"), tip: "Include only types you can win, not every type you could in theory."},
+  {g: "fn", n: "Service-line coverage", u: "% of their spend", t: "Your own figure", what: "Of what customers spend in this category, the part covered by the services you actually offer.",
+    how: "List your service lines and compare them with the full list of services buyers purchase. Your price list and past proposals show what you cover.", s: [], tip: "Count only services you deliver today."},
   {g: "fn", n: "Customers your channels can reach", u: "% of customers", t: "Your own figure", what: "The share of those customers you can reach through your sales team, partners and distribution.",
     how: "Use your partner list, sales coverage and past lead data. This is internal, so there is no public source.", s: [], tip: "Be honest about capacity: a partner you have not signed does not count yet."},
   {g: "fn", n: "Win rate", u: "% of the SAM", t: "Your own figure", what: "Of the opportunities you pursue, the share you win. It turns the serviceable market into the part you can obtain.",
     how: "Deals won divided by qualified opportunities, from your CRM over the last year or two. New companies can use a benchmark from a sales-operations contact, with a wide range.", s: [], tip: "Use qualified opportunities in the denominator, not every lead."},
+  {g: "fn", n: "Ramp-up", u: "% of your steady win rate", t: "Your own figure", what: "How far you expect to be along by the year you are sizing. New entrants rarely reach their steady win rate straight away.",
+    how: "Use your sales plan: pipeline growth, hiring plan and time to first contract. A year 3 to 5 target year usually sits well below 100% for a new entrant.", s: [], tip: "A mature business can use a high value; a new entrant should not."},
   {g: "fn", n: "Delivery capacity", u: "% of won demand", t: "Your own figure", what: "The share of won demand your team and operations can actually serve in the short to medium term.",
     how: "Compare the work you could win with your staff, equipment and utilisation. Your operations plan is the source.", s: [], tip: "If capacity is the limit, this is the number to raise first."},
   {g: "jn", n: "Janitorial services revenue", u: "USD per year", t: "Sourced", what: "Revenue of employer firms in US janitorial services (NAICS 561720), read live from the Census Service Annual Survey through FRED.", how: "Series REVEF56172TAXABL on FRED, which republishes the Census Service Annual Survey.", s: S("fred", "sas"), tip: "Used by the sourced-data industry only."},
@@ -576,8 +1126,8 @@ function paintGuide(f = "all") {
   const cards = INPUTS.filter(x => f === "all" || x.g === f).map(x => `<div class="ic"><h4>${esc(x.n)}</h4><div class="meta"><span class="tag">${esc(x.t)}</span><span class="tag">${esc(x.u)}</span></div>
     <div class="k">What it is</div><p>${esc(x.what)}</p><div class="k">How to source it</div><p>${esc(x.how)}</p><div class="k">Likely websites</div>${chips(x.s)}<div class="tip">${esc(x.tip)}</div></div>`).join("");
   $("gbody").innerHTML = `<span class="eb">Guide</span><h1>How it works</h1><div class="lead">Everything in this tool, in the order you meet it.</div>
-    <div class="flow"><div><b>Step 1</b><span>Scope</span><small>Pick industry, subset, place, segment, year, currency</small></div><div><b>Step 2</b><span>Inputs</span><small>Enter or confirm each number and how sure you are</small></div>
-    <div><b>Step 3</b><span>Story</span><small>Walk through each input with its evidence</small></div><div><b>Step 4</b><span>Funnel</span><small>Narrow TAM to SAM and SOM</small></div><div><b>Step 5</b><span>Estimate</span><small>Ranges, sources, sensitivity, export</small></div></div>
+    <div class="flow"><div><b>Step 1</b><span>Scope</span><small>Industry, subset, place, segment, year, currency</small></div><div><b>Step 2</b><span>Approach</span><small>Top-down, bottom-up or both</small></div><div><b>Step 3</b><span>Inputs</span><small>Enter or confirm each number and how sure you are</small></div>
+    <div><b>Step 4</b><span>Story</span><small>Walk through each input with its evidence</small></div><div><b>Step 5</b><span>Funnel</span><small>Narrow TAM to SAM and SOM</small></div><div><b>Step 6</b><span>Estimate</span><small>Ranges, what-if tables, saved, PDF</small></div></div>
     ${GUIDE.map(([h, b], n) => `<details ${n === 0 ? "open" : ""}><summary><i>${n + 1}</i>${esc(h)}</summary>${b}</details>`).join("")}
     <h2 id="il">Input library</h2><div class="lead">Every input the tool uses: what it is, how to source it, and where to look.</div>
     <div class="gf">${Object.entries(GROUPS).map(([k, v]) => `<button data-f="${k}" class="${k === f ? "on" : ""}">${v}</button>`).join("")}</div><div class="ig">${cards}</div>

@@ -59,7 +59,7 @@ segments:
 inputs:
   # ---------- top-down (supply side) ----------
   industry_revenue:
-    label: Janitorial services revenue, employer firms (latest SAS year)
+    label: Janitorial services revenue earned by providers, employer firms (latest SAS year)
     kind: sourced
     source: { connector: fred, series: REVEF56172TAXABL }
     transform: latest
@@ -117,7 +117,7 @@ inputs:
       Many offices, retail and healthcare sites use contract cleaners, while warehouses, small owner-run
       premises and schools often clean in-house. There is no public census of this, so a wide range is used.
   spend_per_sqft:
-    label: Annual outsourced cleaning spend per sq ft
+    label: Annual contractor spend per sq ft of OUTSOURCED space (external cost only)
     kind: assumption
     value: 1.40
     low: 0.90

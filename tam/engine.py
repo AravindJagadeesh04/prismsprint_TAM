@@ -44,6 +44,7 @@ class MethodResult:
     p50: Optional[float] = None
     p90: Optional[float] = None
     tornado: list[dict] = field(default_factory=list)
+    sens: dict = field(default_factory=dict)
 
 
 @dataclass
@@ -80,10 +81,14 @@ FUNNEL = [  # name, label, stage, value, low, high, guidance
      "the share of demand in regions where you can sell and support today."),
     ("segment_fit", "Share of the TAM in customer types your offer fits", "sam", 0.70, 0.40, 0.90,
      "the share of buyers whose size, industry and needs match what you offer."),
+    ("service_scope", "Share of their spend that falls within your service lines", "sam", 0.75, 0.40, 1.00,
+     "of what customers spend in this category, the part covered by the services you actually offer."),
     ("channel_reach", "Share of those customers your channels can reach", "sam", 0.80, 0.50, 0.95,
      "the share you can reach through your sales team, partners and distribution."),
     ("win_rate", "Share of the SAM you can win", "som", 0.25, 0.10, 0.40,
      "your historical win rate: deals won divided by qualified opportunities."),
+    ("ramp", "Share of that win rate you reach by your target year (year 3 to 5)", "som", 0.60, 0.30, 1.00,
+     "how far along you expect to be by the year you are sizing: new entrants rarely reach a steady win rate immediately."),
     ("capacity", "Share of won demand you can actually deliver", "som", 0.80, 0.50, 1.00,
      "the share your team and operations can serve in the short to medium term."),
 ]
@@ -165,8 +170,36 @@ def _tornado(formula: str, env: dict, inputs: dict[str, ResolvedInput], base: fl
     return sorted(rows, key=lambda r: r["swing"], reverse=True)
 
 
+SENS_STEPS = (-0.20, -0.10, 0.0, 0.10, 0.20)
+
+
+def _vary(ri: ResolvedInput, step: float) -> float:
+    v = ri.value * (1 + step)
+    return min(v, 1.0) if ri.unit == "share" else v      # a share cannot exceed 100%
+
+
+def _sens(formula: str, env: dict, inputs: dict[str, ResolvedInput], tornado: list[dict]) -> dict:
+    """What-if tables. One row per input: the method result when that input alone is changed by -20%..+20%.
+    Plus a two-way grid for the two most influential inputs."""
+    rows = []
+    for t in tornado:
+        ri = inputs[t["input"]]
+        vals = [_vary(ri, s) for s in SENS_STEPS]
+        rows.append({"input": t["input"], "label": ri.label, "unit": ri.unit, "inputs": vals,
+                     "results": [evaluate(formula, {**env, t["input"]: v}) for v in vals]})
+    grid = None
+    if len(tornado) >= 2:
+        a, b = inputs[tornado[0]["input"]], inputs[tornado[1]["input"]]
+        av, bv = [_vary(a, s) for s in SENS_STEPS], [_vary(b, s) for s in SENS_STEPS]
+        grid = {"x": {"input": a.name, "label": a.label, "unit": a.unit, "values": av},
+                "y": {"input": b.name, "label": b.label, "unit": b.unit, "values": bv},
+                "results": [[evaluate(formula, {**env, a.name: x, b.name: y}) for x in av] for y in bv]}
+    return {"steps": list(SENS_STEPS), "rows": rows, "grid": grid}
+
+
 def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[dict] = None,
-            n_sims: int = N_SIMS, display_currency: Optional[str] = None) -> Result:
+            n_sims: int = N_SIMS, display_currency: Optional[str] = None, approach: Optional[str] = None) -> Result:
+    """approach: None/"both" = triangulate every method; or one method id ("top_down" / "bottom_up") to size with that alone."""
     cfg = res.sector
     base_year = int(base_year or cfg.get("default_base_year", 2025))
     inputs = _apply_overrides({**res.inputs, **funnel_inputs()}, overrides or {})
@@ -177,7 +210,10 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
 
     methods: dict[str, MethodResult] = {}
     samples = []
+    only = approach if approach in ("top_down", "bottom_up") and approach in cfg["methods"] else None
     for mid, m in cfg["methods"].items():
+        if only and mid != only:
+            continue
         f = m["formula"]
         missing = sorted(n for n in names_in(f) if env.get(n) is None)
         mr = MethodResult(mid, m.get("label", mid), f, (m.get("explain") or "").strip(),
@@ -188,6 +224,7 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
                 sim = _simulate(f, env, inputs, n_sims, rng)
                 mr.p10, mr.p50, mr.p90 = (float(x) for x in np.percentile(sim, [10, 50, 90]))
                 mr.tornado = _tornado(f, env, inputs, mr.value)
+                mr.sens = _sens(f, env, inputs, mr.tornado)
                 samples.append(sim)
             except (FormulaError, ZeroDivisionError, OverflowError) as e:
                 flags.append({"level": "error", "msg": f"{mr.label}: calculation failed ({e})"})
@@ -208,6 +245,9 @@ def compute(res: Resolved, base_year: Optional[int] = None, overrides: Optional[
         flags.append({"level": level, "msg": f"Methods differ by {gap:.0%} of their mean "
                       + ("(over 25%: review the key assumptions)" if level == "warn" else "(good agreement)")})
 
+    if only and base:
+        flags.append({"level": "info", "msg": f"Sized with the {only.replace('_', '-')} method only, so there is no second method to cross-check it. "
+                      "Use both methods when you have the information."})
     fun = None
     if samples and base:
         fun = _funnel(base, np.concatenate(samples), inputs)

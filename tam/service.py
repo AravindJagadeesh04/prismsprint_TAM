@@ -64,12 +64,12 @@ def refresh() -> None:
 
 def _compute(req: dict):
     if req.get("custom"):
-        res = _resolved_custom(json.dumps(req["custom"], sort_keys=True), req.get("base_year"))
+        res = _resolved_custom(json.dumps({**req["custom"], "approach": req.get("approach")}, sort_keys=True), req.get("base_year"))
         overrides = {k: float(v) for k, v in (req.get("overrides") or {}).items() if v is not None}
-        return engine.compute(res, req.get("base_year"), overrides, display_currency=req["custom"].get("currency")), res
+        return engine.compute(res, req.get("base_year"), overrides, display_currency=req["custom"].get("currency"), approach=req.get("approach")), res
     res = _resolved(req["sector"], req.get("segment"), req.get("mode") or os.environ.get("TAM_DATA_MODE", "live"))
     overrides = {k: float(v) for k, v in (req.get("overrides") or {}).items() if v is not None}
-    return engine.compute(res, req.get("base_year"), overrides, display_currency=req.get("currency")), res
+    return engine.compute(res, req.get("base_year"), overrides, display_currency=req.get("currency"), approach=req.get("approach")), res
 
 
 def _funnel_out(r) -> dict | None:
@@ -84,7 +84,7 @@ def _funnel_out(r) -> dict | None:
 def size(req: dict) -> dict:
     """req: {sector, segment?, base_year?, currency?, mode?, overrides?{input: value}} -> full result dict."""
     r, res = _compute(req)
-    nar = narrate(r, get_provider())
+    nar = None if req.get("_skip_narrative") else narrate(r, get_provider())
     k = r.fx["rate"] if r.fx else 1.0
     flags = list(r.flags)
     if req.get("custom"):
@@ -97,7 +97,7 @@ def size(req: dict) -> dict:
                             "high": report.money(r.high, r.currency, r.fx)}},
         "methods": [{"id": m.id, "label": m.label, "explain": m.explain, "formula": m.formula,
                      "substituted": m.substituted, "value": m.value, "p10": m.p10, "p90": m.p90, "missing": m.missing,
-                     "display": report.money(m.value, r.currency, r.fx), "tornado": m.tornado} for m in r.methods.values()],
+                     "display": report.money(m.value, r.currency, r.fx), "tornado": m.tornado, "sens": m.sens} for m in r.methods.values()],
         "inputs": [{**ri.to_dict(), "display": report.fmt_value(ri),
                     "adjustable": (ri.kind == ASSUMPTION or ri.has_range) and ri.unit != "year",
                     "original": res.inputs[n].value if n in res.inputs else engine.funnel_inputs().get(n, ri).value}
@@ -125,3 +125,48 @@ def interpret(question: str) -> dict:
 def explain(req: dict, input_name: str) -> dict:
     r, _ = _compute(req)
     return explain_input(r.inputs[input_name], r.sector, get_provider())
+
+
+def research(req: dict, input_name: str, context: str = "") -> dict:
+    from .ai.research import research_input
+    r, _ = _compute(req)
+    return research_input(r.sector, r.inputs[input_name], r.base_year, get_provider(), context)
+
+
+def chat(req: dict, question: str, history: list, mode: str = "faq") -> dict:
+    """mode "faq": instant local retrieval (no LLM). mode "free": Gemini, grounded in the methodology + estimate."""
+    from .ai.assistant import answer, answer_free
+    res = None
+    if req.get("sector") or req.get("custom"):
+        try:
+            res = size({**req, "_skip_narrative": True})
+        except Exception:
+            res = None
+    return (answer_free if mode == "free" else answer)(question, history, res)
+
+
+def faq(req: dict) -> list:
+    from .ai.assistant import faq as _faq
+    return _faq(bool(req.get("sector") or req.get("custom")))
+
+
+def save_estimate(body: dict) -> dict:
+    """Persist an analysis: what the user chose, what they changed, what AI research they applied, and the result."""
+    from . import store
+    from .ai.providers import Provider
+    req = body["request"]
+    res = size({**req, "_skip_narrative": True})
+    r, _ = _compute(req)
+    f = res.get("funnel")
+    summary = {"sector": res["sector"], "base_year": res["base_year"], "currency": res["currency"],
+               "tam": res["tam"]["display"], "sam": f["sam"]["display"] if f else None, "som": f["som"]["display"] if f else None,
+               "methods": [{"label": m["label"], "display": m["display"]} for m in res["methods"]],
+               "flags": [fl["msg"] for fl in res["flags"] if fl["level"] != "ok"]}
+    try:   # offline report file next to the data (template summary: no AI call, so saving stays instant)
+        html = report.to_html(r, narrate(r, Provider())["text"])
+    except Exception:
+        html = None
+    rec = {"id": body.get("id"), "title": (body.get("title") or "").strip()[:140] or f"{r.sector['name']} ({res['base_year']})",
+           "mode": body.get("mode"), "scope": body.get("scope"), "request": req, "overrides": req.get("overrides") or {},
+           "findings": body.get("findings") or {}, "context": (body.get("context") or "")[:400], "summary": summary}
+    return store.save(rec, html)

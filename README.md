@@ -41,10 +41,31 @@ One backend, one static page, three ways to use it:
 ## User guide (UI)
 
 1. **Land** on two buttons: *Triangulate* or *AI research*.
-2. **Triangulate** opens a step-by-step popup. Pick an industry (96 NAICS 2022 subsectors, A to Z), then a subset (its 6-digit industries, A to Z), then details. Both fields are type-to-search (everyday words such as *aviation* work too; arrow keys and Enter supported), and each choice moves focus to the next field (`data/naics_2022.json`, U.S. Census Bureau). Subsets with a sourced data pack are tagged. For anything not listed, choose *Not listed: add manually* and enter the inputs yourself (each is labelled as user-entered). Then: scope, then each method as a short story. Every input is a step showing its value, its source link and date (or the rationale and range for assumptions), with a slider for anything adjustable. A running estimate sits at the bottom.
-3. **Funnel:** after the two TAM methods, two short chapters narrow the market. **SAM** = TAM × places you serve × customer fit × channel reach. **SOM** = SAM × win rate × delivery capacity. The starting shares are labelled placeholders (a flag stays on until you edit them), and the SAM and SOM ranges come from the same Monte Carlo.
-4. **Estimate** page: base TAM, P10 to P90 range, both methods side by side, the TAM → SAM → SOM funnel, plus Calculation, Sources, Sensitivity, Flags and Export. *Edit assumptions* reopens the popup.
-5. **AI research** (UI shell; research engine is the next step).
+2. **Triangulate** opens a step-by-step popup. Pick an industry (96 NAICS 2022 subsectors, A to Z), then a subset (its 6-digit industries, A to Z), then details. After the details comes an **Approach** step (both methods, top-down only or bottom-up only; choose based on the information you have available). Both fields are type-to-search (everyday words such as *aviation* work too; arrow keys and Enter supported), and each choice moves focus to the next field (`data/naics_2022.json`, U.S. Census Bureau). Subsets with a sourced data pack are tagged. For anything not listed, choose *Not listed: add manually* and enter the inputs yourself (each is labelled as user-entered). Then: scope, then each method as a short story. Every input is a step showing its value, its source link and date (or the rationale and range for assumptions), with a slider for anything adjustable. A running estimate sits at the bottom.
+3. **Funnel:** after the two TAM methods, two short chapters narrow the market. **SAM** = TAM × places you serve × customer fit × service-line coverage × channel reach. **SOM** = SAM × win rate × ramp-up × delivery capacity. The starting shares are labelled placeholders (a flag stays on until you edit them), and the SAM and SOM ranges come from the same Monte Carlo.
+4. **Estimate** page: base TAM, P10 to P90 range, both methods side by side, the TAM → SAM → SOM funnel, plus Calculation, Sources, Sensitivity and Flags. The Sensitivity section has what-if tables (each input −20% to +20%, plus a two-way grid for the top two inputs). **Export PDF** (beside the title) prints the whole page to PDF; every estimate is also autosaved. *Edit assumptions* reopens the popup.
+5. **AI research** is a chat that asks one question at a time, from the industry onwards: industry, subset, geography, customer segment, year, currency and approach (plus each figure for a manual industry), then who your target customers are, then every input of your approach (research online, keep, or enter your own value, with a progress bar while sources are read), then the SAM/SOM shares only you know. **Try AI instead** on the estimate page opens the same chat for the market already sized, skipping the setup questions. Every researched figure shows its quote, source link and date, and code has confirmed the quote is on the page. Type a question at any time and the assistant answers it.
+6. **Methodology assistant** (robot-head icon, bottom-right, in Triangulate and on the estimate page). It first offers 14 common questions (18 once you have an estimate) as buttons; each answer is an instant local lookup in `tam/ai/methodology.md` plus chunks built from your current estimate, with no AI call, so it cannot invent facts. A "✎ Ask my own question" button (and the end of the list) opens a text box for your own questions; those go to Gemini, which is told to answer only from the methodology and your numbers, and any figure it cannot back is flagged. Typed questions inside the AI-research chat use the local lookup only. Edit `methodology.md` (and `FAQ` / the synonym list in `tam/ai/assistant.py`) to change what it knows.
+
+## Excel and PowerPoint add-in
+
+The same app runs as an Office task pane (Excel and PowerPoint, desktop or web). Office only loads task panes over **HTTPS**, so the add-in uses a second server on `https://localhost:8443`; the normal `http://localhost:8000` keeps working for the browser.
+
+One-time setup (the certificate step installs a trusted local certificate, so you run it yourself):
+
+```powershell
+npx office-addin-dev-certs install              # accept the Windows prompt; makes https://localhost trusted
+.\addin\start-addin.ps1                         # starts https://localhost:8443 (leave it running)
+npx office-addin-dev-settings sideload addin\manifest.xml   # registers the add-in with desktop Office
+```
+
+Restart Excel or PowerPoint, then **Home > Open TAM Sizer** (or Insert > My Add-ins > Developer Add-ins). On Office for the web: Insert > Add-ins > Upload My Add-in > `addin/manifest.xml`. Remove it later with `npx office-addin-dev-certs uninstall` and `npx office-addin-dev-settings unregister addin\manifest.xml`.
+
+Inside the pane the results page gets an **Insert into Excel** or **Insert into PowerPoint** button: Excel gets a new sheet (summary, methods, every input with its source and date, AI-researched figures with quotes, flags, and a chart); PowerPoint gets a new summary slide. Estimates still auto-save. Browser pop-ups (alert/confirm/prompt) are not allowed in Office panes, so the app uses its own dialogs. `addin/manifest.xml` points at `https://localhost:8443`; to publish it for others, host the app on a real HTTPS domain and change every `localhost:8443` in the manifest (and keep the same `<Id>`).
+
+## Saved estimates
+
+Every estimate you reach is **saved automatically** (and again whenever you edit it) as a readable file in `saved/`: `<id>.json` holds your choices, edits, the AI-research figures you applied (with quote, source link and date) and the result summary, and `<id>.html` is the offline report. Open **Saved estimates** on the home page or the results page to reopen, rename, view the report or delete one. Reopening restores your exact inputs. Embedded widgets (`?embed=1`) never write to disk. Set `TAM_SAVE_DIR` to store the files elsewhere. `saved/` is gitignored: it is your data.
 
 ## Architecture
 
@@ -84,6 +105,8 @@ No paid keys are needed. Set `TAM_LLM_PROVIDER` to `none` (rule-based), `ollama`
 | Write the executive summary | **Number check**: any number not in the computed results gets the AI text rejected, and a template is used instead |
 
 Local model: `ollama pull qwen2.5:7b-instruct`, then set `TAM_LLM_PROVIDER=ollama`.
+
+Gemini (optional, `GEMINI_API_KEY` in `.env`) powers AI research (the methodology assistant does not use it); it falls back through several Gemini models, then the local model. Google Search grounding needs a billed key; on a free key, research reads pages Gemini suggests and rejects anything that fails the quote check.
 
 ## Data sources (all free and public)
 

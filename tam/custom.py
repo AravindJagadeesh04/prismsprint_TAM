@@ -11,19 +11,19 @@ from datetime import date
 # kind: how the UI collects it ("pct" = typed as a percent, stored as a fraction)
 FIELDS = [
     {"name": "market_revenue", "method": "top_down", "label": "Industry revenue", "kind": "money", "unit": "currency",
-     "hint": "Total annual revenue of the whole industry in this geography"},
+     "hint": "Revenue earned by the PROVIDERS of this service (what sellers take in), not the revenue of the industries that buy it"},
     {"name": "revenue_year", "method": "top_down", "label": "Year of that revenue figure", "kind": "year", "unit": "year",
      "hint": "The year the figure above refers to"},
     {"name": "market_growth", "method": "top_down", "label": "Industry growth per year", "kind": "pct", "unit": "%/yr",
      "hint": "Used to roll the revenue forward to the base year"},
     {"name": "segment_share", "method": "top_down", "label": "Share of revenue from your target customers", "kind": "pct",
-     "unit": "share", "hint": "Portion of industry revenue earned from your chosen segment"},
+     "unit": "share", "hint": "Portion of provider revenue that comes from your chosen customers. Use the SAME customer definition as 'Number of target customers'"},
     {"name": "customers", "method": "bottom_up", "label": "Number of target customers", "kind": "count", "unit": "customers",
-     "hint": "Businesses, sites or households in the segment, in the base year"},
+     "hint": "Businesses, sites or households in the segment, in the base year. Use the SAME customer definition as the share above"},
     {"name": "adoption_share", "method": "bottom_up", "label": "Share that buy this service externally", "kind": "pct",
-     "unit": "share", "hint": "Customers who pay an outside provider, not in-house"},
+     "unit": "share", "hint": "Customers who pay an outside provider, not in-house. Spend below is then counted for these buyers only"},
     {"name": "annual_spend", "method": "bottom_up", "label": "Annual spend per customer", "kind": "money",
-     "unit": "currency/customer/yr", "hint": "What a typical buying customer pays per year"},
+     "unit": "currency/customer/yr", "hint": "What a typical BUYING customer pays outside providers per year (external spend only, excluding in-house cost). This is already per buyer, so it is not shrunk again by the share above"},
 ]
 
 METHODS = {
@@ -65,7 +65,10 @@ def build(spec: dict, base_year: int | None = None) -> dict:
     cur = spec.get("currency") or "USD"
     today = date.today().isoformat()
     inputs, entered = {}, spec.get("inputs") or {}
+    only = spec.get("approach") if spec.get("approach") in ("top_down", "bottom_up") else None
     for f in FIELDS:
+        if only and f["method"] != only:       # single-approach estimate: the other method's inputs are not needed
+            continue
         raw = entered.get(f["name"]) or {}
         if raw.get("value") in (None, ""):
             raise CustomError(f"Missing value: {f['label']}")
@@ -88,5 +91,5 @@ def build(spec: dict, base_year: int | None = None) -> dict:
         "currency": cur, "default_base_year": base_year or date.today().year - 1,
         "description": "User-defined industry. All inputs were entered by the user.",
         "segments": {"custom": {"label": (spec.get("segment") or "All customers").strip(), "overrides": {}}},
-        "inputs": inputs, "methods": METHODS,
+        "inputs": inputs, "methods": {only: METHODS[only]} if only else METHODS,
     }
